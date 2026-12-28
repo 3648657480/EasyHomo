@@ -1,0 +1,52 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'maven-publish'
+
+version = '0.1.0'
+group = 'org.easyhomo'
+archivesBaseName = 'easyhomo-forge-1.12.2'
+
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+
+minecraft {
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+        }
+    }
+}
+
+sourceSets.main.java.srcDir file('../../core/src/main/java')
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'     : 'easyhomo',
+            'Specification-Vendor'    : 'FarlandFix',
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : 'EasyHomo',
+            'Implementation-Version'  : project.version,
+            'Implementation-Vendor'   : 'FarlandFix'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}

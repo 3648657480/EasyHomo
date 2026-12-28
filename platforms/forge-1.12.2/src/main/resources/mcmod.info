@@ -1,0 +1,12 @@
+[
+  {
+    "modid": "easyhomo",
+    "name": "EasyHomo",
+    "description": "A client-side tone suffix and quick bracket layer for chat.",
+    "version": "0.1.0",
+    "mcversion": "1.12.2",
+    "authorList": ["FarlandFix"],
+    "clientSideOnly": true,
+    "logoFile": ""
+  }
+]

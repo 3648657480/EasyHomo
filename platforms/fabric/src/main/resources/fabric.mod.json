@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}+${minecraft}",
+  "name": "${name}",
+  "description": "A client-side tone suffix and quick bracket layer for chat.",
+  "authors": ["FarlandFix"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "org.easyhomo.fabric.EasyHomoFabric"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}"
+  }
+}

@@ -1,9 +1,3 @@
-pluginManagement {
-    repositories {
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
-        gradlePluginPortal()
-    }
-}
+rootProject.name = 'easyhomo'
+
+include 'core'

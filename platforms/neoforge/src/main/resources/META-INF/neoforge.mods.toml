@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="${id}"
+version="${version}"
+displayName="${name}"
+authors="FarlandFix"
+description='''A client-side tone suffix and quick bracket layer for chat.'''
+
+[[dependencies.${id}]]
+modId="neoforge"
+type="required"
+versionRange="[${loader},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft}"
+ordering="NONE"
+side="BOTH"
