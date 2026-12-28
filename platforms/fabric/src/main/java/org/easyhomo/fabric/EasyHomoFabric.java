@@ -16,18 +16,18 @@ import org.easyhomo.core.ToneSettings;
 import java.lang.reflect.Field;
 import java.util.List;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 import com.mojang.blaze3d.platform.InputConstants;
 //?} else {
 /*import org.lwjgl.glfw.GLFW;
 *///?}
 
-//? if >=1.19.2 {
+//? if >=1.20 {
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 //?}
 
 public final class EasyHomoFabric implements ClientModInitializer {
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     private static final int KEY_F8 = InputConstants.KEY_F8;
     private static final int KEY_F9 = InputConstants.KEY_F9;
     private static final int KEY_F10 = InputConstants.KEY_F10;
@@ -73,7 +73,7 @@ public final class EasyHomoFabric implements ClientModInitializer {
     public void onInitializeClient() {
         session = new ToneSession(FabricLoader.getInstance().getConfigDir().resolve("easyhomo.properties"));
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
-        //? if >=1.19.2 {
+        //? if >=1.20 {
         ClientSendMessageEvents.MODIFY_CHAT.register(EasyHomoFabric::composeOutgoing);
         //?}
     }
@@ -152,7 +152,9 @@ public final class EasyHomoFabric implements ClientModInitializer {
     private static boolean isKeyDown(int keyCode) {
         //? if >=26.1 {
         return InputConstants.isKeyDown(keyCode);
-        //?} else {
+        //?} elif >=1.21.11 {
+        /*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), keyCode);
+        *///?} else {
         /*return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), keyCode) == GLFW.GLFW_PRESS;
         *///?}
     }
@@ -182,10 +184,18 @@ public final class EasyHomoFabric implements ClientModInitializer {
             return;
         }
         String text = "[EasyHomo] " + message;
-        //? if >=1.19.2 {
-        client.player.sendOverlayMessage(Component.literal(text));
+        //? if >=26.1 {
+        client.player.sendOverlayMessage(feedbackComponent(text));
         //?} else {
-        /*client.player.displayClientMessage(new net.minecraft.network.chat.TextComponent(text), true);
+        /*client.player.displayClientMessage(feedbackComponent(text), true);
+        *///?}
+    }
+
+    private static Component feedbackComponent(String text) {
+        //? if >=1.19 {
+        return Component.literal(text);
+        //?} else {
+        /*return new net.minecraft.network.chat.TextComponent(text);
         *///?}
     }
 }

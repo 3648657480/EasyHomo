@@ -13,9 +13,10 @@ plugins {
 // Loom normally replaces pre-3.3.2 LWJGL with a Java-19-compatible build and
 // pulls it from its exclusive Maven Central repository. This project targets
 // the Java version that each Minecraft generation actually ships with, so keep
-// the original LWJGL for old nodes. This also avoids depending on one hard-coded
-// Maven Central mirror for that special repository.
-if (sc.current.parsed < "1.19.2") {
+// the original LWJGL for old nodes (1.19.2 and 1.20.1 still ship 3.3.1). This
+// also avoids depending on one hard-coded Maven Central mirror for that special
+// repository. The threshold is only about library selection, not bytecode level.
+if (sc.current.parsed < "1.20.5") {
     extensions.extraProperties["fabric.loom.runtimeJavaCompatibilityVersion"] = "8"
 }
 
@@ -71,7 +72,7 @@ tasks.processResources {
         put("minecraft", sc.properties["mod.mc_compat"])
         put("loader", sc.properties["deps.fabric_loader"])
         put("api_id", if (sc.current.parsed < "1.19") "fabric" else "fabric-api")
-        put("mixin_entries", if (sc.current.parsed < "1.19.2") {
+        put("mixin_entries", if (sc.current.parsed < "1.20") {
             "\"LegacyChatMixin\""
         } else {
             ""

@@ -12,8 +12,16 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  */
 @Mixin(LocalPlayer.class)
 public abstract class LegacyChatMixin {
-    @ModifyVariable(method = "chat", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "chat", at = @At("HEAD"), argsOnly = true, require = 0)
     private String easyhomo$appendSuffix(String message) {
+        return EasyHomoFabric.composeOutgoing(message);
+    }
+
+    /**
+     * 1.19.2 introduced signed chat and renamed the outgoing method.
+     */
+    @ModifyVariable(method = "chatSigned", at = @At("HEAD"), argsOnly = true, require = 0)
+    private String easyhomo$appendSignedSuffix(String message) {
         return EasyHomoFabric.composeOutgoing(message);
     }
 }

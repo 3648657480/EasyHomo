@@ -15,6 +15,62 @@ mod.mc_compat = "1.16.5"
 deps.fabric_loader = "0.16.14"
 deps.fabric_api = "0.42.0+1.16"
 
+["1.18.2"]
+mod.mc_releases = ["1.18.2"]
+
+[fabric."1.18.2"]
+mod.mc_compat = "1.18.2"
+deps.fabric_loader = "0.16.14"
+deps.fabric_api = "0.77.0+1.18.2"
+
+["1.19.2"]
+mod.mc_releases = ["1.19.2"]
+
+[fabric."1.19.2"]
+mod.mc_compat = "1.19.2"
+deps.fabric_loader = "0.16.14"
+deps.fabric_api = "0.77.0+1.19.2"
+
+["1.20.1"]
+mod.mc_releases = ["1.20.1"]
+
+[fabric."1.20.1"]
+mod.mc_compat = "1.20.1"
+deps.fabric_loader = "0.16.14"
+deps.fabric_api = "0.92.13+1.20.1"
+
+["1.21.1"]
+mod.mc_releases = ["1.21.1"]
+
+[fabric."1.21.1"]
+mod.mc_compat = "1.21.1"
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.116.19+1.21.1"
+
+["1.21.4"]
+mod.mc_releases = ["1.21.4"]
+
+[fabric."1.21.4"]
+mod.mc_compat = "1.21.4"
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.119.4+1.21.4"
+
+["1.21.11"]
+mod.mc_releases = ["1.21.11"]
+
+[fabric."1.21.11"]
+mod.mc_compat = "1.21.11"
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.141.7+1.21.11"
+
+["26.3"]
+mod.mc_releases = ["26.3"]
+
+[fabric."26.3"]
+mod.mc_compat = "26.3"
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.170.0+26.3"
+
 
 ["26.4.1"]
 mod.mc_releases = ["26.4.1"]
