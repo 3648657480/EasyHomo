@@ -38,6 +38,7 @@ dependencies {
     minecraft("com.mojang:minecraft:${sc.current.version}")
     loomx.applyMojangMappings()
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
 }
 
 repositories {
@@ -69,9 +70,15 @@ tasks.processResources {
         put("version", sc.properties["mod.version"])
         put("minecraft", sc.properties["mod.mc_compat"])
         put("loader", sc.properties["deps.fabric_loader"])
+        put("api_id", if (sc.current.parsed < "1.19") "fabric" else "fabric-api")
+        put("mixin_entries", if (sc.current.parsed < "1.19.2") {
+            "\"LegacyChatMixin\""
+        } else {
+            ""
+        })
     }
     inputs.properties(props)
-    filesMatching("fabric.mod.json") {
+    filesMatching(listOf("fabric.mod.json", "easyhomo.mixins.json")) {
         expand(props)
     }
 }

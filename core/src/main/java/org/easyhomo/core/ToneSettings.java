@@ -103,4 +103,24 @@ public final class ToneSettings {
     public ToneSettings withActivePresetId(String id) {
         return new ToneSettings(enabled, autoAppend, id, presets);
     }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof ToneSettings)) {
+            return false;
+        }
+        ToneSettings that = (ToneSettings) other;
+        return enabled == that.enabled
+            && autoAppend == that.autoAppend
+            && activePresetId.equals(that.activePresetId)
+            && presets.equals(that.presets);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(enabled, autoAppend, activePresetId, presets);
+    }
 }

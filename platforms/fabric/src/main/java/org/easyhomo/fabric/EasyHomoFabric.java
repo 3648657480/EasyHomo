@@ -1,12 +1,191 @@
 package org.easyhomo.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import org.easyhomo.core.ToneComposer;
+import org.easyhomo.core.TonePreset;
+import org.easyhomo.core.ToneSession;
 import org.easyhomo.core.ToneSettings;
 
+import java.lang.reflect.Field;
+import java.util.List;
+
+//? if >=26.1 {
+import com.mojang.blaze3d.platform.InputConstants;
+//?} else {
+/*import org.lwjgl.glfw.GLFW;
+*///?}
+
+//? if >=1.19.2 {
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
+//?}
+
 public final class EasyHomoFabric implements ClientModInitializer {
+    //? if >=26.1 {
+    private static final int KEY_F8 = InputConstants.KEY_F8;
+    private static final int KEY_F9 = InputConstants.KEY_F9;
+    private static final int KEY_F10 = InputConstants.KEY_F10;
+    private static final int KEY_LCONTROL = InputConstants.KEY_LCONTROL;
+    private static final int KEY_RCONTROL = InputConstants.KEY_RCONTROL;
+    private static final int KEY_LALT = InputConstants.KEY_LALT;
+    private static final int KEY_RALT = InputConstants.KEY_RALT;
+    private static final int[] INSERT_KEYS = {
+        InputConstants.KEY_1, InputConstants.KEY_2, InputConstants.KEY_3, InputConstants.KEY_4,
+        InputConstants.KEY_5, InputConstants.KEY_6, InputConstants.KEY_7, InputConstants.KEY_8,
+        InputConstants.KEY_9, InputConstants.KEY_0
+    };
+    //?} else {
+    /*private static final int KEY_F8 = GLFW.GLFW_KEY_F8;
+    private static final int KEY_F9 = GLFW.GLFW_KEY_F9;
+    private static final int KEY_F10 = GLFW.GLFW_KEY_F10;
+    private static final int KEY_LCONTROL = GLFW.GLFW_KEY_LEFT_CONTROL;
+    private static final int KEY_RCONTROL = GLFW.GLFW_KEY_RIGHT_CONTROL;
+    private static final int KEY_LALT = GLFW.GLFW_KEY_LEFT_ALT;
+    private static final int KEY_RALT = GLFW.GLFW_KEY_RIGHT_ALT;
+    private static final int[] INSERT_KEYS = {
+        GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_2, GLFW.GLFW_KEY_3, GLFW.GLFW_KEY_4, GLFW.GLFW_KEY_5,
+        GLFW.GLFW_KEY_6, GLFW.GLFW_KEY_7, GLFW.GLFW_KEY_8, GLFW.GLFW_KEY_9, GLFW.GLFW_KEY_0
+    };
+    *///?}
+
+    private static ToneSession session;
+    private final boolean[] previousInsertKeys = new boolean[INSERT_KEYS.length];
+    private boolean previousMasterKey;
+    private boolean previousAutoKey;
+    private boolean previousCycleKey;
+    private Field chatInputField;
+
+    public static ToneSession getSession() {
+        return session;
+    }
+
+    public static String composeOutgoing(String message) {
+        return session == null ? message : session.compose(message).getMessage();
+    }
+
     @Override
     public void onInitializeClient() {
-        System.out.println("[EasyHomo] core loaded with "
-            + ToneSettings.defaults().getPresets().size() + " default tones");
+        session = new ToneSession(FabricLoader.getInstance().getConfigDir().resolve("easyhomo.properties"));
+        ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
+        //? if >=1.19.2 {
+        ClientSendMessageEvents.MODIFY_CHAT.register(EasyHomoFabric::composeOutgoing);
+        //?}
+    }
+
+    private void onClientTick(Minecraft client) {
+        handleToggleKeys(client);
+        handleInsertKeys(client);
+    }
+
+    private void handleToggleKeys(Minecraft client) {
+        boolean master = isKeyDown(KEY_F8);
+        if (master && !previousMasterKey) {
+            ToneSettings settings = session.toggleEnabled();
+            showStatus(client, "总开关：" + onOff(settings.isEnabled()));
+        }
+        previousMasterKey = master;
+
+        boolean auto = isKeyDown(KEY_F9);
+        if (auto && !previousAutoKey) {
+            ToneSettings settings = session.toggleAutoAppend();
+            showStatus(client, "自动补尾：" + onOff(settings.isAutoAppend()));
+        }
+        previousAutoKey = auto;
+
+        boolean cycle = isKeyDown(KEY_F10);
+        if (cycle && !previousCycleKey) {
+            ToneSettings settings = session.cycleActivePreset();
+            TonePreset active = settings.findActivePreset().orElse(null);
+            showStatus(client, "当前语气：" + (active == null ? "无" : active.getText()));
+        }
+        previousCycleKey = cycle;
+    }
+
+    private void handleInsertKeys(Minecraft client) {
+        boolean control = isKeyDown(KEY_LCONTROL) || isKeyDown(KEY_RCONTROL);
+        boolean alt = isKeyDown(KEY_LALT) || isKeyDown(KEY_RALT);
+        ToneSettings settings = session.getSettings();
+        Screen screen = currentScreen(client);
+        if (!(screen instanceof ChatScreen) || !control || alt || !settings.isEnabled()) {
+            for (int i = 0; i < previousInsertKeys.length; i++) {
+                previousInsertKeys[i] = false;
+            }
+            return;
+        }
+
+        ChatScreen chatScreen = (ChatScreen) screen;
+        EditBox input = getChatInput(chatScreen);
+        if (input == null) {
+            return;
+        }
+        List<TonePreset> presets = settings.getPresets();
+        for (int i = 0; i < INSERT_KEYS.length; i++) {
+            boolean pressed = isKeyDown(INSERT_KEYS[i]);
+            if (pressed && !previousInsertKeys[i] && i < presets.size()) {
+                ToneComposer.InsertResult result = ToneComposer.insertAtCursor(
+                    input.getValue(), input.getCursorPosition(), presets.get(i).getText(),
+                    ToneComposer.DEFAULT_MAX_MESSAGE_LENGTH
+                );
+                if (result.isChanged()) {
+                    input.setValue(result.getText());
+                    input.setCursorPosition(result.getCursor());
+                }
+            }
+            previousInsertKeys[i] = pressed;
+        }
+    }
+
+    private static Screen currentScreen(Minecraft client) {
+        //? if >=26.1 {
+        return client.gui.screen();
+        //?} else {
+        /*return client.screen;
+        *///?}
+    }
+
+    private static boolean isKeyDown(int keyCode) {
+        //? if >=26.1 {
+        return InputConstants.isKeyDown(keyCode);
+        //?} else {
+        /*return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), keyCode) == GLFW.GLFW_PRESS;
+        *///?}
+    }
+
+    private EditBox getChatInput(ChatScreen chatScreen) {
+        if (chatInputField == null) {
+            try {
+                chatInputField = ChatScreen.class.getDeclaredField("input");
+                chatInputField.setAccessible(true);
+            } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException("EasyHomo could not find the chat input field", failure);
+            }
+        }
+        try {
+            return (EditBox) chatInputField.get(chatScreen);
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("EasyHomo could not read the chat input field", failure);
+        }
+    }
+
+    private static String onOff(boolean value) {
+        return value ? "开" : "关";
+    }
+
+    private static void showStatus(Minecraft client, String message) {
+        if (client.player == null) {
+            return;
+        }
+        String text = "[EasyHomo] " + message;
+        //? if >=1.19.2 {
+        client.player.sendOverlayMessage(Component.literal(text));
+        //?} else {
+        /*client.player.displayClientMessage(new net.minecraft.network.chat.TextComponent(text), true);
+        *///?}
     }
 }
