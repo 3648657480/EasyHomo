@@ -135,6 +135,7 @@ public final class EasyHomoFabric implements ClientModInitializer {
                 if (result.isChanged()) {
                     input.setValue(result.getText());
                     input.setCursorPosition(result.getCursor());
+                    input.setHighlightPos(result.getCursor());
                 }
             }
             previousInsertKeys[i] = pressed;

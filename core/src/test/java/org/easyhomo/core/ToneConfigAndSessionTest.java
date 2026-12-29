@@ -11,7 +11,9 @@ import java.util.Arrays;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ToneConfigAndSessionTest {
@@ -25,7 +27,7 @@ class ToneConfigAndSessionTest {
             true,
             "line",
             Arrays.asList(
-                new TonePreset("line", "换行", "（悲）\n（雾）"),
+                new TonePreset("line", "换行\n标签", "（悲）"),
                 new TonePreset("slash", "反斜杠", "a\\b=c")
             )
         );
@@ -109,5 +111,58 @@ class ToneConfigAndSessionTest {
 
         assertEquals(single, ToneConfigStore.load(file));
         assertTrue(new String(Files.readAllBytes(file), StandardCharsets.UTF_8).contains("preset.0.text=（唯一）"));
+    }
+
+    @Test
+    void invalidConfigIsNotOverwrittenByHotkeys() throws IOException {
+        Path file = tempDir.resolve("invalid.properties");
+        byte[] original = "format=99\nenabled=false\n".getBytes(StandardCharsets.UTF_8);
+        Files.write(file, original);
+
+        ToneSession session = new ToneSession(file);
+        session.toggleEnabled();
+        session.toggleAutoAppend();
+        session.cycleActivePreset();
+
+        assertArrayEquals(original, Files.readAllBytes(file));
+    }
+
+    @Test
+    void invalidUtf8InOneValueIsNotSilentlyRewritten() throws IOException {
+        Path file = tempDir.resolve("broken-value.properties");
+        byte[] prefix = "format=1\nenabled=true\nautoAppend=false\nactivePreset=x\npresetCount=1\npreset.0.id=x\npreset.0.label=x\npreset.0.text=".getBytes(StandardCharsets.UTF_8);
+        byte[] original = new byte[prefix.length + 2];
+        System.arraycopy(prefix, 0, original, 0, prefix.length);
+        original[prefix.length] = (byte) 0xff;
+        original[prefix.length + 1] = '\n';
+        Files.write(file, original);
+
+        ToneSession session = new ToneSession(file);
+        session.toggleAutoAppend();
+
+        assertArrayEquals(original, Files.readAllBytes(file));
+        assertFalse(ToneConfigStore.loadResult(file).isWritable());
+    }
+
+    @Test
+    void configParsingKeepsTrailingSpacesAndAcceptsBom() {
+        String source = "\uFEFFformat=1\nenabled=true\nautoAppend=false\nactivePreset=x\n"
+            + "presetCount=1\npreset.0.id=x\npreset.0.label=x\npreset.0.text=（喜） \n";
+
+        ToneSettings decoded = ToneConfigCodec.decode(source);
+
+        assertEquals("（喜） ", decoded.getPresets().get(0).getText());
+    }
+
+    @Test
+    void presetTextRejectsUnsafeChatCharacters() {
+        assertThrows(IllegalArgumentException.class, () -> new TonePreset("x", "x", "a\nb"));
+        assertThrows(IllegalArgumentException.class, () -> new TonePreset("x", "x", "a\u00A7b"));
+        assertThrows(IllegalArgumentException.class, () -> new TonePreset("x", "x", "a\u007Fb"));
+        assertThrows(IllegalArgumentException.class, () -> new TonePreset("x", "x", "a\uD83D"));
+        assertThrows(IllegalArgumentException.class, () -> new TonePreset("x", "x", "a\uDE00"));
+        assertTrue(TonePreset.isValidChatText("（悲）"));
+        assertEquals(ToneComposer.InsertStatus.INVALID_TEXT,
+            ToneComposer.insertAtCursor("abc", 1, "\n", 10).getStatus());
     }
 }

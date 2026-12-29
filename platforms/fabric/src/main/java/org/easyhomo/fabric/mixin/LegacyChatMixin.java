@@ -7,21 +7,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Fabric API did not expose ClientSendMessageEvents on 1.16.5.
+ * Fabric API did not expose ClientSendMessageEvents on these old versions.
  * This mixin is only registered by the legacy fabric.mod.json variant.
  */
 @Mixin(LocalPlayer.class)
 public abstract class LegacyChatMixin {
-    @ModifyVariable(method = "chat", at = @At("HEAD"), argsOnly = true, require = 0)
+    @ModifyVariable(
+        method = {
+            "chat(Ljava/lang/String;)V",
+            "chat(Ljava/lang/String;Lnet/minecraft/network/chat/Component;)V",
+            "chatSigned(Ljava/lang/String;Lnet/minecraft/network/chat/Component;)V"
+        },
+        at = @At("HEAD"),
+        argsOnly = true,
+        require = 0
+    )
     private String easyhomo$appendSuffix(String message) {
-        return EasyHomoFabric.composeOutgoing(message);
-    }
-
-    /**
-     * 1.19.2 introduced signed chat and renamed the outgoing method.
-     */
-    @ModifyVariable(method = "chatSigned", at = @At("HEAD"), argsOnly = true, require = 0)
-    private String easyhomo$appendSignedSuffix(String message) {
         return EasyHomoFabric.composeOutgoing(message);
     }
 }

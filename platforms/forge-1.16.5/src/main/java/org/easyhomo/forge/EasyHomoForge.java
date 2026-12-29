@@ -122,6 +122,7 @@ public final class EasyHomoForge {
                 if (result.isChanged()) {
                     input.setValue(result.getText());
                     input.setCursorPosition(result.getCursor());
+                    input.setHighlightPos(result.getCursor());
                 }
             }
             previousInsertKeys[i] = pressed;

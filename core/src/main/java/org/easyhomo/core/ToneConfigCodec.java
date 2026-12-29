@@ -11,7 +11,7 @@ import java.util.Map;
  */
 public final class ToneConfigCodec {
     public static final int FORMAT_VERSION = 1;
-    private static final int MAX_PRESETS = 256;
+    private static final int MAX_PRESETS = ToneSettings.MAX_PRESETS;
 
     private ToneConfigCodec() {
     }
@@ -39,46 +39,60 @@ public final class ToneConfigCodec {
             return ToneSettings.defaults();
         }
         try {
-            Map<String, String> values = new LinkedHashMap<String, String>();
-            String[] lines = source.split("\\r?\\n");
-            for (String raw : lines) {
-                String line = raw.trim();
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-                int separator = line.indexOf('=');
-                if (separator <= 0) {
-                    continue;
-                }
-                values.put(line.substring(0, separator).trim(), unescape(line.substring(separator + 1)));
-            }
-            if (!Integer.toString(FORMAT_VERSION).equals(values.get("format"))) {
-                return ToneSettings.defaults();
-            }
-            boolean enabled = parseBoolean(values.get("enabled"));
-            boolean autoAppend = parseBoolean(values.get("autoAppend"));
-            String active = values.get("activePreset");
-            if (active == null || active.isEmpty()) {
-                return ToneSettings.defaults();
-            }
-            int count = Integer.parseInt(values.get("presetCount"));
-            if (count < 1 || count > MAX_PRESETS) {
-                return ToneSettings.defaults();
-            }
-            List<TonePreset> presets = new ArrayList<TonePreset>(count);
-            for (int i = 0; i < count; i++) {
-                String id = values.get("preset." + i + ".id");
-                String label = values.get("preset." + i + ".label");
-                String text = values.get("preset." + i + ".text");
-                if (id == null || label == null || text == null) {
-                    return ToneSettings.defaults();
-                }
-                presets.add(new TonePreset(id, label, text));
-            }
-            return new ToneSettings(enabled, autoAppend, active, presets);
+            return decodeStrict(source);
         } catch (RuntimeException invalid) {
             return ToneSettings.defaults();
         }
+    }
+
+    /**
+     * Parses without silently falling back. The store uses this distinction to
+     * avoid overwriting a malformed or newer config after a hotkey is pressed.
+     */
+    static ToneSettings decodeStrict(String source) {
+        if (source == null) {
+            throw new IllegalArgumentException("config is null");
+        }
+        if (source.startsWith("\uFEFF")) {
+            source = source.substring(1);
+        }
+        Map<String, String> values = new LinkedHashMap<String, String>();
+        String[] lines = source.split("\\r?\\n");
+        for (String raw : lines) {
+            String trimmed = raw.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                continue;
+            }
+            int separator = raw.indexOf('=');
+            if (separator <= 0) {
+                continue;
+            }
+            values.put(raw.substring(0, separator).trim(), unescape(raw.substring(separator + 1)));
+        }
+        if (!Integer.toString(FORMAT_VERSION).equals(values.get("format"))) {
+            throw new IllegalArgumentException("unsupported config format");
+        }
+        boolean enabled = parseBoolean(values.get("enabled"));
+        boolean autoAppend = parseBoolean(values.get("autoAppend"));
+        String active = values.get("activePreset");
+        if (active == null || active.isEmpty()) {
+            throw new IllegalArgumentException("missing active preset");
+        }
+        int count = Integer.parseInt(values.get("presetCount"));
+        if (count < 1 || count > MAX_PRESETS) {
+            throw new IllegalArgumentException("invalid preset count");
+        }
+        List<TonePreset> presets = new ArrayList<TonePreset>(count);
+        for (int i = 0; i < count; i++) {
+            String id = values.get("preset." + i + ".id");
+            String label = values.get("preset." + i + ".label");
+            String text = values.get("preset." + i + ".text");
+            if (id == null || label == null || text == null) {
+                throw new IllegalArgumentException("incomplete preset " + i);
+            }
+            presets.add(new TonePreset(id, label, text));
+        }
+        return new ToneSettings(enabled, autoAppend, active, presets);
     }
 
     private static boolean parseBoolean(String value) {

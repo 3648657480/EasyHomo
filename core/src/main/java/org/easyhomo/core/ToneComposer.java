@@ -34,7 +34,7 @@ public final class ToneComposer {
         if (message.startsWith("/")) {
             return ComposeResult.unchanged(message, ComposeStatus.COMMAND);
         }
-        if (message.trim().isEmpty()) {
+        if (isBlank(message)) {
             return ComposeResult.unchanged(message, ComposeStatus.BLANK);
         }
         Optional<TonePreset> active = settings.findActivePreset();
@@ -43,6 +43,9 @@ public final class ToneComposer {
         }
 
         String suffix = active.get().getText();
+        if (!TonePreset.isValidChatText(suffix)) {
+            return ComposeResult.unchanged(message, ComposeStatus.INVALID_PRESET);
+        }
         if (message.endsWith(suffix)) {
             return ComposeResult.unchanged(message, ComposeStatus.ALREADY_SUFFIXED);
         }
@@ -58,8 +61,16 @@ public final class ToneComposer {
         requireNonNegative(maxLength);
 
         int safeCursor = Math.max(0, Math.min(cursor, text.length()));
+        if (safeCursor > 0 && safeCursor < text.length()
+            && Character.isHighSurrogate(text.charAt(safeCursor - 1))
+            && Character.isLowSurrogate(text.charAt(safeCursor))) {
+            safeCursor--;
+        }
         if (snippet.isEmpty()) {
             return InsertResult.unchanged(text, safeCursor, InsertStatus.EMPTY_SNIPPET);
+        }
+        if (!TonePreset.isValidChatText(snippet)) {
+            return InsertResult.unchanged(text, safeCursor, InsertStatus.INVALID_TEXT);
         }
         if ((long) text.length() + snippet.length() > maxLength) {
             return InsertResult.unchanged(text, safeCursor, InsertStatus.TOO_LONG);
@@ -75,6 +86,10 @@ public final class ToneComposer {
         }
     }
 
+    private static boolean isBlank(String message) {
+        return message.codePoints().allMatch(cp -> Character.isWhitespace(cp) || Character.isSpaceChar(cp));
+    }
+
     public enum ComposeStatus {
         APPENDED,
         DISABLED,
@@ -82,6 +97,7 @@ public final class ToneComposer {
         COMMAND,
         BLANK,
         NO_ACTIVE_PRESET,
+        INVALID_PRESET,
         ALREADY_SUFFIXED,
         TOO_LONG
     }
@@ -119,6 +135,7 @@ public final class ToneComposer {
     public enum InsertStatus {
         INSERTED,
         EMPTY_SNIPPET,
+        INVALID_TEXT,
         TOO_LONG
     }
 

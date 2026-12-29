@@ -14,6 +14,9 @@ public final class TonePreset {
         this.id = requireNonEmpty(id, "id");
         this.label = Objects.requireNonNull(label, "label");
         this.text = requireNonEmpty(text, "text");
+        if (!isValidChatText(this.text)) {
+            throw new IllegalArgumentException("text contains characters that are not allowed in chat");
+        }
     }
 
     private static String requireNonEmpty(String value, String name) {
@@ -22,6 +25,31 @@ public final class TonePreset {
             throw new IllegalArgumentException(name + " must not be empty");
         }
         return value;
+    }
+
+    /**
+     * Minecraft rejects section signs, control characters and unpaired UTF-16 surrogates
+     * in outgoing chat. Do not allow a preset that could get the player disconnected.
+     */
+    public static boolean isValidChatText(String value) {
+        if (value == null) {
+            return false;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\u00A7' || c < ' ' || c == '\u007F') {
+                return false;
+            }
+            if (Character.isHighSurrogate(c)) {
+                if (i + 1 >= value.length() || !Character.isLowSurrogate(value.charAt(i + 1))) {
+                    return false;
+                }
+                i++;
+            } else if (Character.isLowSurrogate(c)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public String getId() {

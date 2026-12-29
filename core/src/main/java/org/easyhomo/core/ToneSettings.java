@@ -13,6 +13,7 @@ import java.util.Set;
  * Immutable tone state shared by all loader adapters.
  */
 public final class ToneSettings {
+    static final int MAX_PRESETS = 256;
     private final boolean enabled;
     private final boolean autoAppend;
     private final String activePresetId;
@@ -26,6 +27,9 @@ public final class ToneSettings {
         Objects.requireNonNull(presets, "presets");
         if (presets.isEmpty()) {
             throw new IllegalArgumentException("presets must not be empty");
+        }
+        if (presets.size() > MAX_PRESETS) {
+            throw new IllegalArgumentException("too many presets");
         }
         List<TonePreset> copy = new ArrayList<TonePreset>(presets.size());
         Set<String> ids = new HashSet<String>();

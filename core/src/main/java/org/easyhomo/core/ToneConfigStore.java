@@ -1,6 +1,8 @@
 package org.easyhomo.core;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -12,10 +14,42 @@ import java.util.Objects;
  * File IO for the shared config format. Adapters only choose the config path.
  */
 public final class ToneConfigStore {
+    public enum LoadStatus {
+        VALID,
+        MISSING,
+        INVALID
+    }
+
+    public static final class LoadResult {
+        private final ToneSettings settings;
+        private final LoadStatus status;
+
+        private LoadResult(ToneSettings settings, LoadStatus status) {
+            this.settings = settings;
+            this.status = status;
+        }
+
+        public ToneSettings getSettings() {
+            return settings;
+        }
+
+        public LoadStatus getStatus() {
+            return status;
+        }
+
+        public boolean isWritable() {
+            return status != LoadStatus.INVALID;
+        }
+    }
+
     private ToneConfigStore() {
     }
 
     public static ToneSettings load(Path file) {
+        return loadResult(file).getSettings();
+    }
+
+    public static LoadResult loadResult(Path file) {
         Objects.requireNonNull(file, "file");
         if (!Files.exists(file)) {
             ToneSettings defaults = ToneSettings.defaults();
@@ -24,13 +58,18 @@ public final class ToneConfigStore {
             } catch (IOException ignored) {
                 // A read-only game directory still remains usable in memory.
             }
-            return defaults;
+            return new LoadResult(defaults, LoadStatus.MISSING);
         }
         try {
             byte[] bytes = Files.readAllBytes(file);
-            return ToneConfigCodec.decode(new String(bytes, StandardCharsets.UTF_8));
-        } catch (IOException invalid) {
-            return ToneSettings.defaults();
+            String text = StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes))
+                .toString();
+            return new LoadResult(ToneConfigCodec.decodeStrict(text), LoadStatus.VALID);
+        } catch (IOException | RuntimeException invalid) {
+            return new LoadResult(ToneSettings.defaults(), LoadStatus.INVALID);
         }
     }
 
@@ -41,12 +80,20 @@ public final class ToneConfigStore {
         if (parent != null) {
             Files.createDirectories(parent);
         }
-        Path temp = file.resolveSibling(file.getFileName().toString() + ".tmp");
-        Files.write(temp, ToneConfigCodec.encode(settings).getBytes(StandardCharsets.UTF_8));
+        Path temp = Files.createTempFile(parent, file.getFileName().toString() + "-", ".tmp");
         try {
-            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException unsupported) {
-            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            Files.write(temp, ToneConfigCodec.encode(settings).getBytes(StandardCharsets.UTF_8));
+            try {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            try {
+                Files.deleteIfExists(temp);
+            } catch (IOException ignored) {
+                // The atomic move already consumed it in the normal case.
+            }
         }
     }
 }

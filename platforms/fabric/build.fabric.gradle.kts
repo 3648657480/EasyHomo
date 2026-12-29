@@ -71,7 +71,7 @@ tasks.processResources {
         put("version", sc.properties["mod.version"])
         put("minecraft", sc.properties["mod.mc_compat"])
         put("loader", sc.properties["deps.fabric_loader"])
-        put("api_id", if (sc.current.parsed < "1.19") "fabric" else "fabric-api")
+        put("api_id", if (sc.current.parsed < "1.19.2") "fabric" else "fabric-api")
         put("mixin_entries", if (sc.current.parsed < "1.19.3") {
             "\"LegacyChatMixin\""
         } else {

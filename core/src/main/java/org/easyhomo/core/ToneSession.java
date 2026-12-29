@@ -12,11 +12,14 @@ import java.util.Objects;
  */
 public final class ToneSession {
     private final Path configFile;
+    private final boolean configWritable;
     private ToneSettings settings;
 
     public ToneSession(Path configFile) {
         this.configFile = Objects.requireNonNull(configFile, "configFile");
-        this.settings = ToneConfigStore.load(configFile);
+        ToneConfigStore.LoadResult loaded = ToneConfigStore.loadResult(configFile);
+        this.settings = loaded.getSettings();
+        this.configWritable = loaded.isWritable();
     }
 
     public synchronized ToneSettings getSettings() {
@@ -37,7 +40,7 @@ public final class ToneSession {
 
     public synchronized ToneSettings cycleActivePreset() {
         List<TonePreset> presets = settings.getPresets();
-        int current = 0;
+        int current = -1;
         for (int i = 0; i < presets.size(); i++) {
             if (presets.get(i).getId().equals(settings.getActivePresetId())) {
                 current = i;
@@ -63,6 +66,10 @@ public final class ToneSession {
     }
 
     private void persist() {
+        if (!configWritable) {
+            System.err.println("[EasyHomo] Config is invalid or unreadable; leaving it untouched: " + configFile);
+            return;
+        }
         try {
             ToneConfigStore.save(configFile, settings);
         } catch (IOException failure) {
