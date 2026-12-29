@@ -23,12 +23,18 @@ stonecutter {
         }
 
         match("1.16.5", "fabric")
+        match("1.17.1", "fabric")
         match("1.18.2", "fabric")
         match("1.19.2", "fabric")
+        match("1.19.4", "fabric")
         match("1.20.1", "fabric")
+        match("1.20.4", "fabric")
+        match("1.20.6", "fabric")
         match("1.21.1", "fabric")
         match("1.21.4", "fabric")
+        match("1.21.8", "fabric")
         match("1.21.11", "fabric")
+        match("26.1.2", "fabric")
         match("26.3", "fabric")
         match("26.4.1", "fabric")
         vcsVersion = "26.4.1-fabric"
