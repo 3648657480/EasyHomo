@@ -76,10 +76,12 @@
   阶段，尚未用真实按键发送聊天。
 - 新增的 Fabric 1.18.2、1.19.2、1.20.1、1.21.1、1.21.4、1.21.11、26.3 只完成
   构建验证，尚未做各自的客户端启动。
-- Forge 1.20.1：尝试开发客户端，但 Slime Launcher 下载 1.20.1 原版资源时多次被
-  `resources.download.minecraft.net` 的 HTTP/2 `GOAWAY` 中断，未进入主程序；不计入
-  启动验证。
-- Forge 六个节点以及其余七个 NeoForge 节点：构建通过，尚未做对应客户端启动。
+- Forge 1.20.1：ForgeGradle 的 Slime Launcher 启动了 `forgeclientuserdev`，
+  Forge 识别并启用 `[easyhomo]` GameTest 命名空间；Mixin 子系统、资源重载与
+  Sound engine 均启动，没有 `ERROR`/`FATAL`，并在 `run/config/easyhomo.properties`
+  写出了 522 字节配置。首次下载原版资源时 HTTP/2 `GOAWAY` 反复中断；补齐
+  `%APPDATA%/.minecraft/assets` 对象缓存后成功。
+- Forge 的其余五个节点以及其余七个 NeoForge 节点：构建通过，尚未做对应客户端启动。
 - 还没有在进入单人/多人世界后，用真实键盘事件逐项验证插入、发送、切换语气和
   重载配置；在完成这项前，第一版玩法仍属于“代码已接通、未逐版本实机验收”。
 
@@ -95,7 +97,7 @@
 
 ## 尚未完成
 
-- 只有 Fabric 26.4.1、1.16.5 与 NeoForge 1.21.11 做了客户端启动冒烟；其余 20 个已验证构建产物还
+- 只有 Fabric 26.4.1、1.16.5、NeoForge 1.21.11 与 Forge 1.20.1 做了客户端启动冒烟；其余 19 个已验证构建产物还
   没有启动验证，也没有任何锚点完成“进世界发送消息”的交互验收。自动桌面输入
   请求超时，所以本次没有用 UI 自动化进入世界。
 - 键位是固定键位，尚未绑定到原版 Controls 的可重绑定按键；还没有配置界面、聊天
