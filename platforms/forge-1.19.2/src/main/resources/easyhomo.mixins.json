@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.easyhomo.forge.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "easyhomo.refmap.json",
+  "client": [
+    "ChatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,6 +1,6 @@
 # EasyHomo
 
-> 开发中的重建版。Fabric 九个节点、NeoForge 八个节点和 Forge 两个锚点已经具备
+> 开发中的重建版。Fabric 九个节点、NeoForge 八个节点和 Forge 六个节点已经具备
 > 第一版可玩的聊天语气功能，但尚未发布，也没有完成全版本矩阵。
 
 EasyHomo 的长期目标是一个客户端侧的“句尾语气层”：在聊天框里快捷插入括号，
@@ -22,7 +22,8 @@ EasyHomo 的长期目标是一个客户端侧的“句尾语气层”：在聊�
 1.21.4、1.21.11、26.3、26.4.1。
 
 当前已通过构建的 NeoForge 节点：1.20.4、1.20.6、1.21.1、1.21.4、1.21.8、
-1.21.11、26.1.2、26.3。Forge 节点：1.12.2、1.20.1。
+1.21.11、26.1.2、26.3。Forge 节点：1.12.2、1.16.5、1.18.2、1.19.2、1.19.4、
+1.20.1。
 
 ## 仓库结构
 
@@ -30,8 +31,9 @@ EasyHomo 的长期目标是一个客户端侧的“句尾语气层”：在聊�
   单元测试不启动 Minecraft。
 - `platforms/fabric/`：Fabric 多版本树，用 Stonecutter 管理版本节点，用
   `loom-back-compat` 兼容 26.1 前后的两代 Loom。
-- `platforms/forge-1.12.2/`：旧 ForgeGradle 3 + Java 8 构建，保留为独立旧世代。
-- `platforms/forge-1.20.1/`：ForgeGradle 7 + Java 17 工具链的现代 Forge 锚点。
+- `platforms/forge-1.12.2/`：旧 ForgeGradle 3 + Java 8 构建。
+- `platforms/forge-1.16.5/`、`forge-1.18.2/`、`forge-1.19.2/`、`forge-1.19.4/`、
+  `forge-1.20.1/`：独立 ForgeGradle 7 工程。1.19.2 额外使用带 refmap 的 Mixin。
 - `platforms/neoforge/`：NeoForge 多版本树，使用 ModDevGradle 和 Stonecutter。
 - `docs/`：架构约束与真实支持矩阵。
 
@@ -66,7 +68,7 @@ Gradle 5.6.4 必须运行在 Java 8 上。
 
 ## 当前边界
 
-- 十九个已验证产物已有键盘、发送事件和聊天框插入适配；但还没有绑定到原版按键设置的
+- 二十三个已验证产物已有键盘、发送事件和聊天框插入适配；但还没有绑定到原版按键设置的
   可重绑定键位、配置界面、聊天语气托盘或语气包。
 - 已做 Fabric 26.4.1 与 Fabric 1.16.5 开发客户端启动冒烟；尚未逐版本进入世界验证
   聊天与按键，因此不能称为“已支持某版本”。
