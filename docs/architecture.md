@@ -17,7 +17,7 @@
 
 ## 构建世代
 
-- **Fabric**：同一棵 Stonecutter 树声明 1.16.x–26.x 节点。26.1 起 Minecraft 不再
+- **Fabric**：同一棵 Stonecutter 树声明 1.16.1–26.x 节点；1.16 初始版已排除，1.16.5 仍支持。26.1 起 Minecraft 不再
   混淆，Loom 也拆成 remap / unobfuscated 两种插件；由 `loom-back-compat` 选择。
 - **Forge 1.12.2**：Gradle 5.6.4、ForgeGradle 3、Java 8。它不能与 Gradle 9 的
   Forge/NeoForge 构建合并成同一个 Gradle 工程。
