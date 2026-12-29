@@ -113,11 +113,15 @@ public final class EasyHomoForge {
 
     private EditBox getChatInput(ChatScreen chatScreen) {
         if (chatInputField == null) {
-            try {
-                chatInputField = ChatScreen.class.getDeclaredField("input");
-                chatInputField.setAccessible(true);
-            } catch (ReflectiveOperationException failure) {
-                throw new IllegalStateException("EasyHomo could not find the chat input field", failure);
+            for (Field field : ChatScreen.class.getDeclaredFields()) {
+                if (EditBox.class.isAssignableFrom(field.getType())) {
+                    chatInputField = field;
+                    chatInputField.setAccessible(true);
+                    break;
+                }
+            }
+            if (chatInputField == null) {
+                return null;
             }
         }
         try {

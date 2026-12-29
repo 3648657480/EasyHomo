@@ -118,6 +118,12 @@
   调用 `handleChatInput("EasyHomo smoke", false)`，并在发送前打开自动补尾。整合
   服务端与客户端都记录了 `<Dev> EasyHomo smoke（悲）`。钩子只用于这次验证，已从
   产品源码撤回；真实键盘输入仍未覆盖。
+- 生产环境回归：真实 Forge 1.20.1 玩家按 Ctrl 数字插入时抛出
+  `NoSuchFieldException: input`。原因是在生产 SRG 映射下 `ChatScreen` 字段不叫
+  `input`；此前反射写死了开发环境的 Mojang 名，开发冒烟因此没有发现。修复为在
+  Fabric、NeoForge、Forge 全部适配器中按字段类型（`EditBox`/`TextFieldWidget`/
+  `GuiTextField`）查找，找不到时跳过插入而不让游戏崩溃。54 个产物随后全部重建；
+  生产环境复测尚未确认。
 - Forge 的其余五个节点以及其余七个 NeoForge 节点：构建通过，尚未做对应客户端启动。
 - 进入世界后的验证目前只有 Forge 1.20.1 的脚本化自动补尾发送。还没有用真实键盘
   事件逐项验证 Ctrl 插入、F8/F9/F10、重载配置；桌面输入授权请求曾超时，本轮没有

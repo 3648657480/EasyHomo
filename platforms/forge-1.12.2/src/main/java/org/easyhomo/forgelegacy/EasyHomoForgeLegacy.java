@@ -127,7 +127,7 @@ public final class EasyHomoForgeLegacy {
                 }
             }
             if (chatInputField == null) {
-                throw new IllegalStateException("EasyHomo could not find the GuiChat text field");
+                return null;
             }
         }
         try {
