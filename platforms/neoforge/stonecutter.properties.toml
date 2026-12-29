@@ -10,6 +10,48 @@ mod.mc_releases = ["1.20.4"]
 mod.mc_compat = "[1.20.4]"
 deps.neo_loader = "20.4.253"
 
+["1.20.6"]
+mod.mc_releases = ["1.20.6"]
+
+[neoforge."1.20.6"]
+mod.mc_compat = "[1.20.6]"
+deps.neo_loader = "20.6.144"
+
+["1.21.1"]
+mod.mc_releases = ["1.21.1"]
+
+[neoforge."1.21.1"]
+mod.mc_compat = "[1.21.1]"
+deps.neo_loader = "21.1.269"
+
+["1.21.4"]
+mod.mc_releases = ["1.21.4"]
+
+[neoforge."1.21.4"]
+mod.mc_compat = "[1.21.4]"
+deps.neo_loader = "21.4.161"
+
+["1.21.8"]
+mod.mc_releases = ["1.21.8"]
+
+[neoforge."1.21.8"]
+mod.mc_compat = "[1.21.8]"
+deps.neo_loader = "21.8.57"
+
+["1.21.11"]
+mod.mc_releases = ["1.21.11"]
+
+[neoforge."1.21.11"]
+mod.mc_compat = "[1.21.11]"
+deps.neo_loader = "21.11.48"
+
+["26.1.2"]
+mod.mc_releases = ["26.1.2"]
+
+[neoforge."26.1.2"]
+mod.mc_compat = "[26.1.2]"
+deps.neo_loader = "26.1.2.130"
+
 
 ["26.3"]
 mod.mc_releases = ["26.3"]

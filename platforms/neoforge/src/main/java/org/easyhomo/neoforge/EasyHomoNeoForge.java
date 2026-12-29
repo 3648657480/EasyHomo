@@ -18,17 +18,21 @@ import org.easyhomo.core.ToneSettings;
 import java.lang.reflect.Field;
 import java.util.List;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 import com.mojang.blaze3d.platform.InputConstants;
+//?}
+//? if >=1.20.6 {
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 //?} else {
 /*import net.neoforged.neoforge.event.TickEvent;
-import org.lwjgl.glfw.GLFW;
+*///?}
+//? if <1.21.11 {
+/*import org.lwjgl.glfw.GLFW;
 *///?}
 
 @Mod("easyhomo")
 public final class EasyHomoNeoForge {
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     private static final int KEY_F8 = InputConstants.KEY_F8;
     private static final int KEY_F9 = InputConstants.KEY_F9;
     private static final int KEY_F10 = InputConstants.KEY_F10;
@@ -72,7 +76,7 @@ public final class EasyHomoNeoForge {
         event.setMessage(session.compose(event.getMessage()).getMessage());
     }
 
-    //? if >=26.1 {
+    //? if >=1.20.6 {
     private void onClientTick(ClientTickEvent.Post event) {
         tick();
     }
@@ -165,7 +169,7 @@ public final class EasyHomoNeoForge {
     }
 
     private static Screen currentScreen(Minecraft client) {
-        //? if >=26.1 {
+        //? if >=26.3 {
         return client.gui.screen();
         //?} else {
         /*return client.screen;
@@ -173,9 +177,11 @@ public final class EasyHomoNeoForge {
     }
 
     private static boolean isKeyDown(int keyCode) {
-        //? if >=26.1 {
+        //? if >=26.3 {
         return InputConstants.isKeyDown(keyCode);
-        //?} else {
+        //?} elif >=1.21.11 {
+        /*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), keyCode);
+        *///?} else {
         /*return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), keyCode) == GLFW.GLFW_PRESS;
         *///?}
     }

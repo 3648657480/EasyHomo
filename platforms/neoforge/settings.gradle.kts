@@ -23,6 +23,12 @@ stonecutter {
         }
 
         match("1.20.4", "neoforge")
+        match("1.20.6", "neoforge")
+        match("1.21.1", "neoforge")
+        match("1.21.4", "neoforge")
+        match("1.21.8", "neoforge")
+        match("1.21.11", "neoforge")
+        match("26.1.2", "neoforge")
         match("26.3", "neoforge")
         vcsVersion = "26.3-neoforge"
     }

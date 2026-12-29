@@ -1,6 +1,6 @@
 # 支持矩阵
 
-最后更新：2026-12-28（第二轮：Fabric 版本扩展）。
+最后更新：2026-12-29（第三轮：NeoForge 版本扩展）。
 
 这里的 **构建通过** 只表示：真实加载器工具链完成编译和打包，并检查了产物中的共享
 核心类、加载器入口和元数据。游戏内验证单独记录；两者都不等于整个 1.12–26 范围
@@ -22,15 +22,21 @@
 | Forge | 1.12.2 | Forge 14.23.5.2864 | ForgeGradle 3 / Gradle 5.6.4 / JDK 8 | 52（Java 8） | 通过 |
 | Forge | 1.20.1 | Forge 47.4.32 | ForgeGradle 7 / Gradle 9.9.1 / JDK 17 工具链 | 61（Java 17） | 通过 |
 | NeoForge | 1.20.4 | NeoForge 20.4.253 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 17 工具链 | 61（Java 17） | 通过 |
+| NeoForge | 1.20.6 | NeoForge 20.6.144 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 21 工具链 | 65（Java 21） | 通过 |
+| NeoForge | 1.21.1 | NeoForge 21.1.269 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 21 工具链 | 65（Java 21） | 通过 |
+| NeoForge | 1.21.4 | NeoForge 21.4.161 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 21 工具链 | 65（Java 21） | 通过 |
+| NeoForge | 1.21.8 | NeoForge 21.8.57 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 21 工具链 | 65（Java 21） | 通过 |
+| NeoForge | 1.21.11 | NeoForge 21.11.48 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 21 工具链 | 65（Java 21） | 通过 |
+| NeoForge | 26.1.2 | NeoForge 26.1.2.130 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 25 工具链 | 69（Java 25） | 通过 |
 | NeoForge | 26.3 | NeoForge 26.3.0.119 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 25 工具链 | 69（Java 25） | 通过 |
 
-十三个已验证构建产物都包含 `org/easyhomo/core/` 下的 10 个类，包括
+十九个已验证构建产物都包含 `org/easyhomo/core/` 下的 10 个类，包括
 `ToneComposer`、`ToneSession` 与配置存储类；对应的加载器入口类也在包内。
 核心测试为 23 个，全部通过。
 
 ## 第一版玩法闭环
 
-九个 Fabric 节点与 Forge/NeoForge 的四个锚点都已接入同一份会话状态和规则，实现：
+九个 Fabric 节点、八个 NeoForge 节点与两个 Forge 锚点都已接入同一份会话状态和规则，实现：
 
 - 聊天框内 `Ctrl+1`–`Ctrl+7` 在光标位置插入默认语气；`8`、`9`、`0` 对应第
   8–10 个自定义预设槽位。
@@ -42,7 +48,7 @@
   Fabric 1.16.5/1.18.2 通过 `LegacyChatMixin` 修改 `LocalPlayer.chat` 的参数，
   Fabric 1.19.2 则修改签名聊天时代改名后的 `LocalPlayer.chatSigned`。该 Mixin
   只在低于 1.20 的产物里注册；Forge/NeoForge 各用自己的 `ClientChatEvent`。
-- 十三个产物都重新完成玩法代码编译和打包：共享核心均为 10 个类；Fabric 产物
+- 十九个产物都重新完成玩法代码编译和打包：共享核心均为 10 个类；Fabric 产物
   含 2 个本模组类（入口 + 旧版 Mixin），Forge 与 NeoForge 产物各含 1 个入口类。
 
 ## 游戏内验证
@@ -57,8 +63,8 @@
   所以这里的启动成功还不能证明该注入实际执行。
 - 新增的 Fabric 1.18.2、1.19.2、1.20.1、1.21.1、1.21.4、1.21.11、26.3 只完成
   构建验证，尚未做各自的客户端启动。
-- Forge 1.20.1、Forge 1.12.2、NeoForge 1.20.4、NeoForge 26.3：构建通过，尚未做
-  对应客户端启动。
+- Forge 1.20.1、Forge 1.12.2 以及全部 NeoForge 节点：构建通过，尚未做对应
+  客户端启动。
 - 还没有在进入单人/多人世界后，用真实键盘事件逐项验证插入、发送、切换语气和
   重载配置；在完成这项前，第一版玩法仍属于“代码已接通、未逐版本实机验收”。
 
@@ -68,12 +74,12 @@
 - `platforms/forge-1.20.1/build/libs/easyhomo-0.1.0.jar`
 - `platforms/fabric/versions/<version>-fabric/build/libs/easyhomo-fabric-0.1.0+<version>.jar`
   （当前为 1.16.5、1.18.2、1.19.2、1.20.1、1.21.1、1.21.4、1.21.11、26.3、26.4.1）
-- `platforms/neoforge/versions/1.20.4-neoforge/build/libs/easyhomo-neoforge-0.1.0+1.20.4.jar`
-- `platforms/neoforge/versions/26.3-neoforge/build/libs/easyhomo-neoforge-0.1.0+26.3.jar`
+- `platforms/neoforge/versions/<version>-neoforge/build/libs/easyhomo-neoforge-0.1.0+<version>.jar`
+  （当前为 1.20.4、1.20.6、1.21.1、1.21.4、1.21.8、1.21.11、26.1.2、26.3）
 
 ## 尚未完成
 
-- 只有 Fabric 26.4.1 与 1.16.5 做了客户端启动冒烟；其余 11 个已验证构建产物还
+- 只有 Fabric 26.4.1 与 1.16.5 做了客户端启动冒烟；其余 17 个已验证构建产物还
   没有启动验证，也没有任何锚点完成“进世界发送消息”的交互验收。自动桌面输入
   请求超时，所以本次没有用 UI 自动化进入世界。
 - 键位是固定键位，尚未绑定到原版 Controls 的可重绑定按键；还没有配置界面、聊天
@@ -81,10 +87,9 @@
 - Fabric 仍有未加入的中间版本（如 1.16.1–1.16.4、1.17.1、1.18–1.18.1、
   1.19–1.19.1、1.20–1.20.6 系列等），目前九个验证节点不能代表完整大范围。
 - Forge 1.13–1.19.x 的中间版本还没有做成Stonecutter/多版本树。
-- NeoForge 的中间版本（1.20.6、1.21.x、26.1.x 等）尚未提交。本轮尝试时发现
-  1.20.2（NeoForge 20.2.93）缺少 ModDevGradle 2.0.152 所需的
-  `neoform-moddev-bundle` 变体；1.21.11 / 26.1.2 需要更细的 tick、screen、输入
-  API 分支，不能只按 26.1 切分。这些试验没有进入提交，仍待处理。
+- NeoForge 1.20.2（20.2.93）仍缺失：它没有 ModDevGradle 2.0.152 所需的
+  `neoform-moddev-bundle` 变体，需要另找旧版开发插件或独立构建树；当前 NeoForge
+  已验证范围从 1.20.4 开始。
 
 ## 复现命令
 
@@ -105,9 +110,9 @@ cd platforms\forge-1.12.2
 $env:JAVA_HOME = '<JDK 8 根目录>'
 .\gradlew.bat build
 
-# NeoForge 两个锚点
+# NeoForge（八个当前节点）
 cd platforms\neoforge
-.\gradlew.bat :1.20.4-neoforge:build :26.3-neoforge:build --no-configuration-cache
+.\gradlew.bat :1.20.4-neoforge:build :1.20.6-neoforge:build :1.21.1-neoforge:build :1.21.4-neoforge:build :1.21.8-neoforge:build :1.21.11-neoforge:build :26.1.2-neoforge:build :26.3-neoforge:build --configuration-cache
 ```
 
 ## 构建环境备注
@@ -119,6 +124,10 @@ cd platforms\neoforge
   Central 仓库。这只影响构建时选哪个 LWJGL 依赖，不改变产物的 Java 字节码目标。
 - Fabric 树已重新启用 Gradle 配置缓存；九个节点的配置可复用，完整重建从半小时
   级降到约半分钟级（依赖已缓存的前提下）。
+- NeoForge 版本树需要三档 API 分支：旧 `TickEvent.ClientTickEvent` 只用于 1.20.4，
+  从 1.20.6 起改用 `ClientTickEvent.Post`；输入窗口 API 在 1.21.11 更新为
+  `InputConstants.isKeyDown(Window, int)`，到 26.3 又变为 `isKeyDown(int)` 和
+  `client.gui.screen()`。26.1.2 是单独的过渡档（新 tick、新输入、旧 `client.screen`）。
 - `platforms/neoforge` 用 NeoForged 的 CloudFront 完整镜像
   `https://neoforged.forgecdn.net/releases/` 取代不可达的 origin Maven；CDN 与官方
   Releases 路径对应。
