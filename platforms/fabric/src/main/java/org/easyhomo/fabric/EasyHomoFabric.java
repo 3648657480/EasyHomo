@@ -16,18 +16,18 @@ import org.easyhomo.core.ToneSettings;
 import java.lang.reflect.Field;
 import java.util.List;
 
-//? if >=1.21.10 {
+//? if >=1.21.9 {
 import com.mojang.blaze3d.platform.InputConstants;
 //?} else {
 /*import org.lwjgl.glfw.GLFW;
 *///?}
 
-//? if >=1.19.4 {
+//? if >=1.19.3 {
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 //?}
 
 public final class EasyHomoFabric implements ClientModInitializer {
-    //? if >=1.21.10 {
+    //? if >=1.21.9 {
     private static final int KEY_F8 = InputConstants.KEY_F8;
     private static final int KEY_F9 = InputConstants.KEY_F9;
     private static final int KEY_F10 = InputConstants.KEY_F10;
@@ -73,7 +73,7 @@ public final class EasyHomoFabric implements ClientModInitializer {
     public void onInitializeClient() {
         session = new ToneSession(FabricLoader.getInstance().getConfigDir().resolve("easyhomo.properties"));
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
-        //? if >=1.19.4 {
+        //? if >=1.19.3 {
         ClientSendMessageEvents.MODIFY_CHAT.register(EasyHomoFabric::composeOutgoing);
         //?}
     }
@@ -152,7 +152,7 @@ public final class EasyHomoFabric implements ClientModInitializer {
     private static boolean isKeyDown(int keyCode) {
         //? if >=26.3 {
         return InputConstants.isKeyDown(keyCode);
-        //?} elif >=1.21.10 {
+        //?} elif >=1.21.9 {
         /*return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), keyCode);
         *///?} else {
         /*return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), keyCode) == GLFW.GLFW_PRESS;
