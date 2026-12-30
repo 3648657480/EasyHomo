@@ -11,6 +11,11 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'maven-publish'
 
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.creeperhost.net/' }
+}
+
 version = '0.1.0'
 group = 'org.easyhomo'
 archivesBaseName = 'easyhomo-forge-1.12.2'
