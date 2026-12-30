@@ -161,6 +161,11 @@
   Forge 1.12.2 用 `InputEvent.KeyInputEvent`，读取 `Keyboard.getEventKeyState()`
   并忽略 `Keyboard.isRepeatEvent()`。41 个 Fabric jar 与 Forge 1.12.2 已重建。
   BUG-07 的 tick 轮询路径已在全部 55 个产物移除；真实键盘复测尚未完成。
+- 发布卫生（2026-12-30）：六个 Forge 发行 JAR 均加入并实际检查到
+  `LICENSE-LICENSE.txt`；NeoForge 开发运行目录改为
+  `run/neoforge/<版本>/<client|server>`（旧的 `run/neoforge` 记录属于迁移前路径）。
+  NeoForge 构建脚本重新配置并构建通过。9 个 Gradle Wrapper 均写入官方
+  `distributionSha256Sum`（Gradle 9.5.0、9.9.1、5.6.4 各自的校验值）。
 - Forge 的其余五个节点以及其余七个 NeoForge 节点：构建通过，尚未做对应客户端启动。
 - 进入世界后的验证目前只有 Forge 1.20.1 的脚本化自动补尾发送。还没有用真实键盘
   事件逐项验证 Ctrl 插入、F8/F9/F10、重载配置；桌面输入授权请求曾超时，本轮没有

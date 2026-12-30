@@ -99,5 +99,8 @@ Gradle 5.6.4 必须运行在 Java 8 上。
   触发插入，F8–F10 统一改用 `KeyMapping.consumeClick()`；Forge 1.12.2 改用
   `InputEvent.KeyInputEvent` 并读取 `Keyboard.getEventKeyState()`/`isRepeatEvent()`。
   BUG-07 的轮询路径已在 55/55 个产物移除，真实键盘复测仍未做。
+- 发布卫生：六个 Forge 发行 JAR 已包含 `LICENSE-LICENSE.txt`；NeoForge 开发运行
+  目录改为 `run/neoforge/<版本>/<client|server>`，避免各版本配置互相污染；9 个
+  Gradle Wrapper 已写入对应版本的官方 `distributionSha256Sum`。
 - 支持矩阵、CI 与发布流程是后续工作；不接受只在单个版本上编译通过就宣称全矩阵
   兼容。

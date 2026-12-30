@@ -38,6 +38,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
+    from(file('../../LICENSE.txt')) {
+        rename { "LICENSE-${it}" }
+    }
     manifest {
         attributes([
             'Specification-Title'     : 'easyhomo',

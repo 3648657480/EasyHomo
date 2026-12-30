@@ -43,11 +43,11 @@ neoForge {
 
     runs {
         register("client") {
-            gameDirectory = rootProject.file("../../run/neoforge")
+            gameDirectory = rootProject.file("../../run/neoforge/${sc.current.version}/client")
             client()
         }
         register("server") {
-            gameDirectory = rootProject.file("../../run/neoforge")
+            gameDirectory = rootProject.file("../../run/neoforge/${sc.current.version}/server")
             server()
         }
     }
