@@ -1,11 +1,18 @@
 # EasyHomo
 
-> 开发中的重建版。Fabric 四十一个节点、NeoForge 八个节点和 Forge 六个节点已经具备
-> 第一版可玩的聊天语气功能，但尚未发布，也没有完成全版本矩阵。
+> MVP 候选重建版。Fabric 四十一个节点、NeoForge 八个节点和 Forge 六个节点已经具备
+> 第一版可玩的聊天语气功能；发布物、验证范围与已知风险见
+> [MVP 发行说明](docs/release-notes-0.1.0-mvp.md)。
 
 EasyHomo 的长期目标是一个客户端侧的“句尾语气层”：在聊天框里快捷插入括号，
 选中当前语气后自动追加到普通发言末尾，并用一个总开关随时全部关掉。它面向
 多加载器、多 Minecraft 版本，所有版本共享同一个不依赖 Minecraft 的核心。
+
+## MVP 发布物
+
+运行 `pwsh -File scripts/package-release.ps1` 会校验并收集 55 个发行 JAR，在
+`build/release/easyhomo-0.1.0-mvp.zip` 生成归档，附 55 条 SHA-256 清单和发行说明。
+归档生成于 `build/` 下，不随仓库提交；每次应从当前提交重新运行脚本。
 
 ## 目标范围
 
