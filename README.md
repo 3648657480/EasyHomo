@@ -1,5 +1,7 @@
 # EasyHomo
 
+[![CI](https://github.com/3648657480/EasyHomo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/3648657480/EasyHomo/actions/workflows/ci.yml)
+
 > MVP 候选重建版。Fabric 四十一个节点、NeoForge 八个节点和 Forge 六个节点已经具备
 > 第一版可玩的聊天语气功能；发布物、验证范围与已知风险见
 > [MVP 发行说明](docs/release-notes-0.1.0-mvp.md)。
@@ -13,6 +15,20 @@ EasyHomo 的长期目标是一个客户端侧的“句尾语气层”：在聊�
 运行 `pwsh -File scripts/package-release.ps1` 会校验并收集 55 个发行 JAR，在
 `build/release/easyhomo-0.1.0-mvp.zip` 生成归档，附 55 条 SHA-256 清单和发行说明。
 归档生成于 `build/` 下，不随仓库提交；每次应从当前提交重新运行脚本。
+
+## CI/CD
+
+GitHub Actions 工作流是 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)：
+
+- `push` 到 `main`、`pull_request` 和手动 `workflow_dispatch` 会运行核心 JUnit、Forge
+  6 个独立工程、NeoForge 8 个节点和 Fabric 的 7 组 41 个节点（共 55 个 JAR）。
+- Fabric 在 CI 上用 `scripts/select_fabric_nodes.py` 裁剪 Stonecutter 项目，避免托管
+  runner 一次配置 41 节点时资源和时间超限；分组与支持矩阵的验证分组一致。
+- 推送 `v*` 标签时，等所有构建 job 成功后，`package` job 下载 55 个 JAR、运行
+  `scripts/package-release.ps1 -IncomingDirectory incoming`，并用 `gh release create`
+  发布归档与 `SHA256SUMS.txt`。版本目前固定为 `0.1.0`，升版本时需要同步修改
+  `gradle.properties`、工作流中的 `MOD_VERSION` 和发行说明文件。
+- 各构建 job 会上传保留 7 天的 `easyhomo-build-*` artifact，便于直接下载单个版本。
 
 ## 目标范围
 
