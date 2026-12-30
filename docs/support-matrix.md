@@ -153,8 +153,14 @@
   `ScreenKeyboardEvents.beforeKeyPress` 在当前屏幕处理按键前立即执行。26.1 起的
   Fabric API 聚合包不带 key-binding 模块，因此显式加入
   `fabric-key-binding-api-v1:1.1.8+9c919dacc9`。全部 41 个 Fabric 产物已重建。
-  仍用 tick 轮询的只剩 Fabric 1.16.1–1.16.4（无 Screen API）与 Forge 1.12.2，
+  当时仍用 tick 轮询的只剩 Fabric 1.16.1–1.16.4（无 Screen API）与 Forge 1.12.2，
   BUG-07 只对 50/55 个产物关闭。
+- 第六批（2026-12-30）：Fabric 1.16.1–1.16.4 注册独立的 `ChatScreenMixin`，在
+  `ChatScreen.keyPressed(III)Z` 的 `HEAD` 调用插入逻辑（已核对发行 JAR 中目标被
+  重映射为 `method_25404(III)Z`），F8–F10 统一由 `KeyMapping.consumeClick()` 处理；
+  Forge 1.12.2 用 `InputEvent.KeyInputEvent`，读取 `Keyboard.getEventKeyState()`
+  并忽略 `Keyboard.isRepeatEvent()`。41 个 Fabric jar 与 Forge 1.12.2 已重建。
+  BUG-07 的 tick 轮询路径已在全部 55 个产物移除；真实键盘复测尚未完成。
 - Forge 的其余五个节点以及其余七个 NeoForge 节点：构建通过，尚未做对应客户端启动。
 - 进入世界后的验证目前只有 Forge 1.20.1 的脚本化自动补尾发送。还没有用真实键盘
   事件逐项验证 Ctrl 插入、F8/F9/F10、重载配置；桌面输入授权请求曾超时，本轮没有

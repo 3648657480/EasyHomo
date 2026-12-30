@@ -9,6 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.easyhomo.core.ToneComposer;
 import org.easyhomo.core.TonePreset;
@@ -52,11 +53,69 @@ public final class EasyHomoForgeLegacy {
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
+        // Hotkeys are handled by onKeyInput so short taps are not lost between ticks.
+    }
+
+    @SubscribeEvent
+    public void onKeyInput(InputEvent.KeyInputEvent event) {
+        if (!Keyboard.getEventKeyState() || Keyboard.isRepeatEvent()) {
             return;
         }
-        handleToggleKeys();
-        handleInsertKeys();
+        int keyCode = Keyboard.getEventKey();
+        Minecraft client = Minecraft.getMinecraft();
+        if (client.player == null) {
+            return;
+        }
+        if (keyCode == Keyboard.KEY_F8) {
+            ToneSettings settings = session.toggleEnabled();
+            showStatus("总开关：" + onOff(settings.isEnabled()));
+            return;
+        }
+        if (keyCode == Keyboard.KEY_F9) {
+            ToneSettings settings = session.toggleAutoAppend();
+            showStatus("自动补尾：" + onOff(settings.isAutoAppend()));
+            return;
+        }
+        if (keyCode == Keyboard.KEY_F10) {
+            ToneSettings settings = session.cycleActivePreset();
+            TonePreset active = settings.findActivePreset().orElse(null);
+            showStatus("当前语气：" + (active == null ? "无" : active.getText()));
+            return;
+        }
+        int presetIndex = -1;
+        for (int i = 0; i < INSERT_KEYS.length; i++) {
+            if (INSERT_KEYS[i] == keyCode) {
+                presetIndex = i;
+                break;
+            }
+        }
+        if (presetIndex < 0) {
+            return;
+        }
+        if (!(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL))
+            || Keyboard.isKeyDown(Keyboard.KEY_LMENU) || Keyboard.isKeyDown(Keyboard.KEY_RMENU)) {
+            return;
+        }
+        ToneSettings settings = session.getSettings();
+        if (!settings.isEnabled() || presetIndex >= settings.getPresets().size()) {
+            return;
+        }
+        if (!(client.currentScreen instanceof GuiChat)) {
+            return;
+        }
+        GuiTextField input = getChatInput((GuiChat) client.currentScreen);
+        if (input == null) {
+            return;
+        }
+        TonePreset preset = settings.getPresets().get(presetIndex);
+        ToneComposer.InsertResult result = ToneComposer.insertAtCursor(
+            input.getText(), input.getCursorPosition(), preset.getText(),
+            ToneComposer.DEFAULT_MAX_MESSAGE_LENGTH
+        );
+        if (result.isChanged()) {
+            input.setText(result.getText());
+            input.setCursorPosition(result.getCursor());
+        }
     }
 
     private void handleToggleKeys() {

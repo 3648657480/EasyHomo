@@ -62,6 +62,7 @@ public final class EasyHomoFabric implements ClientModInitializer {
     *///?}
 
     private static ToneSession session;
+    private static EasyHomoFabric instance;
     private KeyMapping toggleMasterBinding;
     private KeyMapping toggleAutoBinding;
     private KeyMapping cyclePresetBinding;
@@ -81,6 +82,7 @@ public final class EasyHomoFabric implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        instance = this;
         session = new ToneSession(FabricLoader.getInstance().getConfigDir().resolve("easyhomo.properties"));
         toggleMasterBinding = KeyBindingHelper.registerKeyBinding(newKeyMapping("key.easyhomo.toggle", KEY_F8));
         toggleAutoBinding = KeyBindingHelper.registerKeyBinding(newKeyMapping("key.easyhomo.auto", KEY_F9));
@@ -103,7 +105,6 @@ public final class EasyHomoFabric implements ClientModInitializer {
     }
 
     private void onClientTick(Minecraft client) {
-        //? if >=1.16.5 {
         Screen screen = currentScreen(client);
         boolean noScreen = screen == null && client.player != null;
         while (toggleMasterBinding.consumeClick()) {
@@ -134,10 +135,6 @@ public final class EasyHomoFabric implements ClientModInitializer {
         for (int i = 0; i < previousInsertKeys.length; i++) {
             previousInsertKeys[i] = isKeyDown(INSERT_KEYS[i]);
         }
-        //?} else {
-        /*handleToggleKeys(client);
-        handleInsertKeys(client);
-        *///?}
     }
 
     private void handleScreenKey(Minecraft client) {
@@ -146,6 +143,17 @@ public final class EasyHomoFabric implements ClientModInitializer {
         handleToggleKeys(client);
         if (currentScreen(client) instanceof ChatScreen) {
             handleInsertKeyFromState();
+        }
+    }
+
+    public static void handleLegacyChatKey() {
+        if (instance == null) {
+            return;
+        }
+        Minecraft client = Minecraft.getInstance();
+        instance.handleToggleKeys(client);
+        if (currentScreen(client) instanceof ChatScreen) {
+            instance.handleInsertKeyFromState();
         }
     }
 

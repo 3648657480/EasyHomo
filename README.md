@@ -95,5 +95,9 @@ Gradle 5.6.4 必须运行在 Java 8 上。
   `Category` 构造器，26.1 起的聚合包不再带 key-binding 模块，因此显式加入
   `fabric-key-binding-api-v1:1.1.8+9c919dacc9`。仍在 tick 轮询的是 Fabric
   1.16.1–1.16.4（无 Screen API）与 Forge 1.12.2。
+- 第六批：Fabric 1.16.1–1.16.4 用 `ChatScreenMixin` 在聊天屏 `keyPressed` 头部
+  触发插入，F8–F10 统一改用 `KeyMapping.consumeClick()`；Forge 1.12.2 改用
+  `InputEvent.KeyInputEvent` 并读取 `Keyboard.getEventKeyState()`/`isRepeatEvent()`。
+  BUG-07 的轮询路径已在 55/55 个产物移除，真实键盘复测仍未做。
 - 支持矩阵、CI 与发布流程是后续工作；不接受只在单个版本上编译通过就宣称全矩阵
   兼容。
