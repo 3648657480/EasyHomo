@@ -62,7 +62,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Build Forge jar
         working-directory: platforms/forge-${{ matrix.version }}
-        run: ./gradlew build --console=plain --stacktrace
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew build --console=plain --stacktrace; then exit 0; fi
+            echo "::warning::Forge build attempt ${attempt} failed; retrying"
+            sleep 20
+          done
+          exit 1
       - name: Stage release jar
         shell: bash
         run: |
@@ -89,17 +96,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Build NeoForge jars
         working-directory: platforms/neoforge
-        run: >-
-          ./gradlew
-          :1.20.4-neoforge:build
-          :1.20.6-neoforge:build
-          :1.21.1-neoforge:build
-          :1.21.4-neoforge:build
-          :1.21.8-neoforge:build
-          :1.21.11-neoforge:build
-          :26.1.2-neoforge:build
-          :26.3-neoforge:build
-          --console=plain --stacktrace
+        shell: bash
+        run: |
+          tasks=(
+            :1.20.4-neoforge:build
+            :1.20.6-neoforge:build
+            :1.21.1-neoforge:build
+            :1.21.4-neoforge:build
+            :1.21.8-neoforge:build
+            :1.21.11-neoforge:build
+            :26.1.2-neoforge:build
+            :26.3-neoforge:build
+          )
+          for attempt in 1 2 3; do
+            if ./gradlew "${tasks[@]}" --console=plain --stacktrace; then exit 0; fi
+            echo "::warning::NeoForge build attempt ${attempt} failed; retrying"
+            sleep 20
+          done
+          exit 1
       - name: Stage release jars
         shell: bash
         run: |
@@ -155,7 +169,12 @@ jobs:
           for version in "${versions[@]}"; do
             tasks+=(":${version}-fabric:build")
           done
-          ./gradlew "${tasks[@]}" --console=plain --stacktrace
+          for attempt in 1 2 3; do
+            if ./gradlew "${tasks[@]}" --console=plain --stacktrace; then exit 0; fi
+            echo "::warning::Fabric build attempt ${attempt} failed; retrying"
+            sleep 20
+          done
+          exit 1
       - name: Stage release jars
         shell: bash
         run: |
