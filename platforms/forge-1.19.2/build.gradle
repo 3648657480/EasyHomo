@@ -63,6 +63,10 @@ minecraft {
 
 repositories {
     minecraft.mavenizer(it)
+    maven {
+        name = 'CreeperHost mirror'
+        url = uri('https://maven.creeperhost.net/')
+    }
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
     // Needed for JEI
