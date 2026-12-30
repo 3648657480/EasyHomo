@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ClientChatEvent;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -37,6 +38,7 @@ public final class EasyHomoForge {
     public EasyHomoForge() {
         session = new ToneSession(FMLPaths.CONFIGDIR.get().resolve("easyhomo.properties"));
         MinecraftForge.EVENT_BUS.addListener(this::onClientTick);
+        MinecraftForge.EVENT_BUS.addListener(this::onKeyInput);
         MinecraftForge.EVENT_BUS.addListener(this::onChat);
     }
 
@@ -44,12 +46,71 @@ public final class EasyHomoForge {
         event.setMessage(session.compose(event.getMessage()).getMessage());
     }
 
+    private void onKeyInput(InputEvent.Key event) {
+        if (event.getAction() != 1) {
+            return;
+        }
+        int keyCode = event.getKey();
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) {
+            return;
+        }
+        if (keyCode == 296) {
+            ToneSettings settings = session.toggleEnabled();
+            showStatus("总开关：" + onOff(settings.isEnabled()));
+            return;
+        }
+        if (keyCode == 297) {
+            ToneSettings settings = session.toggleAutoAppend();
+            showStatus("自动补尾：" + onOff(settings.isAutoAppend()));
+            return;
+        }
+        if (keyCode == 298) {
+            ToneSettings settings = session.cycleActivePreset();
+            TonePreset active = settings.findActivePreset().orElse(null);
+            showStatus("当前语气：" + (active == null ? "无" : active.getText()));
+            return;
+        }
+        int presetIndex = -1;
+        for (int i = 0; i < INSERT_KEYS.length; i++) {
+            if (INSERT_KEYS[i] == keyCode) {
+                presetIndex = i;
+                break;
+            }
+        }
+        if (presetIndex < 0) {
+            return;
+        }
+        if (!(isKeyDown(341) || isKeyDown(345)) || isKeyDown(342) || isKeyDown(346)) {
+            return;
+        }
+        ToneSettings settings = session.getSettings();
+        if (!settings.isEnabled() || presetIndex >= settings.getPresets().size()) {
+            return;
+        }
+        if (!(client.screen instanceof ChatScreen)) {
+            return;
+        }
+        EditBox input = getChatInput((ChatScreen) client.screen);
+        if (input == null) {
+            return;
+        }
+        TonePreset preset = settings.getPresets().get(presetIndex);
+        ToneComposer.InsertResult result = ToneComposer.insertAtCursor(
+            input.getValue(), input.getCursorPosition(), preset.getText(),
+            ToneComposer.DEFAULT_MAX_MESSAGE_LENGTH
+        );
+        if (result.isChanged()) {
+            input.setValue(result.getText());
+            input.setCursorPosition(result.getCursor());
+            input.setHighlightPos(result.getCursor());
+        }
+    }
     private void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        handleToggleKeys();
-        handleInsertKeys();
+        // Hotkeys are handled by onKeyInput so short taps are not lost between ticks.
     }
 
     private void handleToggleKeys() {
