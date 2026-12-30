@@ -49,6 +49,7 @@
 | Fabric | 26.1.2 | Fabric Loader 0.20.1 | Loom 1.19.7 无混淆模式 / Gradle 9.9.1 | 69（Java 25） | 通过 |
 | Fabric | 26.2 | Fabric Loader 0.20.1 | Loom 1.19.7 无混淆模式 / Gradle 9.9.1 | 69（Java 25） | 通过 |
 | Fabric | 26.3 | Fabric Loader 0.20.1 | Loom 1.19.7 无混淆模式 / Gradle 9.9.1 | 69（Java 25） | 通过 |
+| Fabric | 26.4 | Fabric Loader 0.20.1 | Loom 1.19.7 无混淆模式 / Gradle 9.9.1 | 69（Java 25） | 通过 |
 | Fabric | 26.4.1 | Fabric Loader 0.20.1 | Loom 1.19.7 无混淆模式 / Gradle 9.9.1 | 69（Java 25） | 通过 |
 | Forge | 1.12.2 | Forge 14.23.5.2864 | ForgeGradle 3 / Gradle 5.6.4 / JDK 8 | 52（Java 8） | 通过 |
 | Forge | 1.16.5 | Forge 36.2.42 | ForgeGradle 7 / Gradle 9.9.1 / JDK 8 工具链 | 52（Java 8） | 通过 |
@@ -65,13 +66,13 @@
 | NeoForge | 26.1.2 | NeoForge 26.1.2.130 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 25 工具链 | 69（Java 25） | 通过 |
 | NeoForge | 26.3 | NeoForge 26.3.0.119 | ModDevGradle 2.0.152 / Gradle 9.9.1 / JDK 25 工具链 | 69（Java 25） | 通过 |
 
-五十四个已验证构建产物都包含 `org/easyhomo/core/` 下的 10 个类，包括
+五十五个已验证构建产物都包含 `org/easyhomo/core/` 下的 10 个类，包括
 `ToneComposer`、`ToneSession` 与配置存储类；对应的加载器入口类也在包内。
 核心测试为 31 个，全部通过。
 
 ## 第一版玩法闭环
 
-四十个 Fabric 节点、八个 NeoForge 节点与六个 Forge 节点都已接入同一份会话状态和规则，实现：
+四十一个 Fabric 节点、八个 NeoForge 节点与六个 Forge 节点都已接入同一份会话状态和规则，实现：
 
 - 聊天框内 `Ctrl+1`–`Ctrl+7` 在光标位置插入默认语气；`8`、`9`、`0` 对应第
   8–10 个自定义预设槽位。
@@ -86,7 +87,7 @@
   使用能改消息的 `ClientChatEvent`；Forge 1.19.2 的该事件在 1.19.1–1.19.3 被移除了
   修改能力，因此单独注入 `LocalPlayer.chatSigned`，并生成 remap 到 `m_240287_`
   的 refmap。NeoForge 各节点使用自己的 `ClientChatEvent`。
-- 五十四个产物都重新完成玩法代码编译和打包：共享核心均为 10 个类；Fabric 产物
+- 五十五个产物都重新完成玩法代码编译和打包：共享核心均为 10 个类；Fabric 产物
   含入口与旧版 Mixin，Forge 1.19.2 另含一个 `ChatMixin`，其余 Forge/NeoForge
   产物各含 1 个入口类。
 
@@ -122,8 +123,7 @@
   `NoSuchFieldException: input`。原因是在生产 SRG 映射下 `ChatScreen` 字段不叫
   `input`；此前反射写死了开发环境的 Mojang 名，开发冒烟因此没有发现。修复为在
   Fabric、NeoForge、Forge 全部适配器中按字段类型（`EditBox`/`TextFieldWidget`/
-  `GuiTextField`）查找，找不到时跳过插入而不让游戏崩溃。54 个产物随后全部重建；
-  生产环境复测尚未确认。
+  `GuiTextField`）查找，找不到时跳过插入而不让游戏崩溃。
 - Codex 独立审计（见 `docs/reviews/2026-12-29-codex-audit.md`）的 P0 修复已落地：
   Fabric 1.19/1.19.1 依赖 ID 改为 `fabric`；Fabric 1.19 Mixin 使用带完整参数签名的
   目标以命中双参数 `method_44096`；插入后同步 `highlightPos`，避免继续输入吞掉右侧
@@ -133,6 +133,12 @@
 - 生产复测（2026-12-29）：真实 Forge 1.20.1 玩家替换为 P0 修复后的 jar 后反馈
   “没问题了”。确认该版本在真实映射环境下聊天输入插入不再崩溃；其余版本和其余
   审计问题尚未据此推断为已通过。
+- Codex 审计第二批修复（2026-12-30）：按键边沿记录改为按物理按键状态更新，先按数字
+  再按 Ctrl、Ctrl+Alt 后先松 Alt、保持数字切总开关等情况不再误插入；无玩家时
+  F8/F9/F10 不再修改或保存配置；Forge 1.16.5 固定 `typetools:0.8.3` 以绕开失效的
+  动态版本；五个现代 Forge 产物改名为 `easyhomo-forge-<版本>-0.1.0.jar`；9 个
+  `gradlew` 加可执行位；新增 Fabric 26.4 节点。全部 55 个产物已重建，31 个核心测试
+  通过。tick 轮询事件化、Forge 1.16.5 客户端兼容提示等审计项仍待处理。
 - Forge 的其余五个节点以及其余七个 NeoForge 节点：构建通过，尚未做对应客户端启动。
 - 进入世界后的验证目前只有 Forge 1.20.1 的脚本化自动补尾发送。还没有用真实键盘
   事件逐项验证 Ctrl 插入、F8/F9/F10、重载配置；桌面输入授权请求曾超时，本轮没有
@@ -141,10 +147,10 @@
 产物位置：
 
 - `platforms/forge-1.12.2/build/libs/easyhomo-forge-1.12.2-0.1.0.jar`
-- `platforms/forge-<version>/build/libs/easyhomo-0.1.0.jar`
+- `platforms/forge-<version>/build/libs/easyhomo-forge-<version>-0.1.0.jar`
   （当前为 1.16.5、1.18.2、1.19.2、1.19.4、1.20.1）
 - `platforms/fabric/versions/<version>-fabric/build/libs/easyhomo-fabric-0.1.0+<version>.jar`
-  （当前为 40 个：1.16.1–1.16.5、1.17、1.17.1、1.18、1.18.1、1.18.2、1.19、
+  （当前为 41 个：1.16.1–1.16.5、1.17、1.17.1、1.18、1.18.1、1.18.2、1.19、
   1.19.1–1.19.4、1.20、1.20.1–1.20.6、1.21、1.21.1–1.21.11、26.1、26.1.1、
   26.1.2、26.2、26.3、26.4.1）
 - `platforms/neoforge/versions/<version>-neoforge/build/libs/easyhomo-neoforge-0.1.0+<version>.jar`
@@ -153,12 +159,12 @@
 ## 尚未完成
 
 - 只有 Fabric 26.4.1、1.16.5、NeoForge 1.21.11 与 Forge 1.20.1 做了客户端启动冒烟；
-  其余 50 个已验证构建产物还没有启动验证。进世界后发送消息只验证了 Forge 1.20.1
-  的自动补尾（脚本打开 `ChatScreen`），另外 53 个产物没有进世界验证。
+  其余 51 个已验证构建产物还没有启动验证。进世界后发送消息只验证了 Forge 1.20.1
+  的自动补尾（脚本打开 `ChatScreen`），另外 54 个产物没有进世界验证。
 - 键位是固定键位，尚未绑定到原版 Controls 的可重绑定按键；还没有配置界面、聊天
   语气托盘、语气包或按键提示面板。
 - Fabric 范围口径：`1.16` 初始版（无补丁号）已明确排除，不再作为待办；它的 Fabric
-  API 0.13.1 还没有 `ClientTickEvents`，且已被 1.16.1–1.16.5 取代。当前 40 个节点
+  API 0.13.1 还没有 `ClientTickEvents`，且已被 1.16.1–1.16.5 取代。当前 41 个节点
   覆盖 `1.16.1–1.16.5`、`1.17`、`1.17.1`、`1.18–1.21.11` 的全部稳定版本和
   `26.1–26.4.1`，1.16.5 仍支持。
 - Forge 的现代世代目前按版本拆成独立 Gradle 工程（1.16.5–1.20.1），还没有合并成
@@ -173,9 +179,9 @@
 # 共享核心（Java 8 工具链，JUnit 5）
 .\gradlew.bat :core:test
 
-# Fabric（四十个当前节点）
+# Fabric（四十一个当前节点）
 cd platforms\fabric
-.\gradlew.bat :1.16.1-fabric:build :1.16.2-fabric:build :1.16.3-fabric:build :1.16.4-fabric:build :1.16.5-fabric:build :1.17-fabric:build :1.17.1-fabric:build :1.18-fabric:build :1.18.1-fabric:build :1.18.2-fabric:build :1.19-fabric:build :1.19.1-fabric:build :1.19.2-fabric:build :1.19.3-fabric:build :1.19.4-fabric:build :1.20-fabric:build :1.20.1-fabric:build :1.20.2-fabric:build :1.20.3-fabric:build :1.20.4-fabric:build :1.20.5-fabric:build :1.20.6-fabric:build :1.21-fabric:build :1.21.1-fabric:build :1.21.2-fabric:build :1.21.3-fabric:build :1.21.4-fabric:build :1.21.5-fabric:build :1.21.6-fabric:build :1.21.7-fabric:build :1.21.8-fabric:build :1.21.9-fabric:build :1.21.10-fabric:build :1.21.11-fabric:build :26.1-fabric:build :26.1.1-fabric:build :26.1.2-fabric:build :26.2-fabric:build :26.3-fabric:build :26.4.1-fabric:build
+.\gradlew.bat :1.16.1-fabric:build :1.16.2-fabric:build :1.16.3-fabric:build :1.16.4-fabric:build :1.16.5-fabric:build :1.17-fabric:build :1.17.1-fabric:build :1.18-fabric:build :1.18.1-fabric:build :1.18.2-fabric:build :1.19-fabric:build :1.19.1-fabric:build :1.19.2-fabric:build :1.19.3-fabric:build :1.19.4-fabric:build :1.20-fabric:build :1.20.1-fabric:build :1.20.2-fabric:build :1.20.3-fabric:build :1.20.4-fabric:build :1.20.5-fabric:build :1.20.6-fabric:build :1.21-fabric:build :1.21.1-fabric:build :1.21.2-fabric:build :1.21.3-fabric:build :1.21.4-fabric:build :1.21.5-fabric:build :1.21.6-fabric:build :1.21.7-fabric:build :1.21.8-fabric:build :1.21.9-fabric:build :1.21.10-fabric:build :1.21.11-fabric:build :26.1-fabric:build :26.1.1-fabric:build :26.1.2-fabric:build :26.2-fabric:build :26.3-fabric:build :26.4-fabric:build :26.4.1-fabric:build
 
 # 现代 Forge
 cd platforms\forge-1.20.1
@@ -208,7 +214,7 @@ cd platforms\neoforge
   设为 8，避免新版 Loom 在 JDK 25 上试图把原版 LWJGL（1.16.x/1.18 的 3.2.2 或
   1.19.2/1.20.1 的 3.3.1）升级到 3.3.2 并依赖其被镜像配置移除的专用 Maven
   Central 仓库。这只影响构建时选哪个 LWJGL 依赖，不改变产物的 Java 字节码目标。
-- Fabric 树已重新启用 Gradle 配置缓存；四十个节点的配置可复用，完整重建从半小时
+- Fabric 树已重新启用 Gradle 配置缓存；四十一个节点的配置可复用，完整重建从半小时
   级降到约半分钟级（依赖已缓存的前提下）。
 - Fabric 1.19.3 起使用 `ClientSendMessageEvents.MODIFY_CHAT`，更早的
   1.16.1–1.19.2 注册 `LegacyChatMixin`（1.19.1/1.19.2 命中 `chatSigned`）。
@@ -216,9 +222,9 @@ cd platforms\neoforge
   这一形式与字段 `client.screen`；26.2 改为 `client.gui.screen()` 但仍用
   `isKeyDown(Window, int)`；到 26.3 才变为 `isKeyDown(int)`。26.1 起显示反馈走
   `sendOverlayMessage`。
-- 四十节点全量 Stonecutter 配置在本机耗时超过半小时并两次被工具运行器外部终止。
-  最终验证时临时只保留待构建批次与 `vcsVersion` 节点，分组完成全部 40 个 jar 后
-  恢复完整配置。因此 40 个节点都经真实编译与打包，但没有一次用完整 40 节点配置
+- 四十一节点全量 Stonecutter 配置在本机耗时超过半小时并两次被工具运行器外部终止。
+  最终验证时临时只保留待构建批次与 `vcsVersion` 节点，分组完成全部 41 个 jar 后
+  恢复完整配置。因此 41 个节点都经真实编译与打包，但没有一次用完整 41 节点配置
   跑完整条命令；CI 需要更宽时间预算或分片。
 - NeoForge 版本树需要三档 API 分支：旧 `TickEvent.ClientTickEvent` 只用于 1.20.4，
   从 1.20.6 起改用 `ClientTickEvent.Post`；输入窗口 API 在 1.21.11 更新为

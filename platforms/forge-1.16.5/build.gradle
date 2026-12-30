@@ -12,7 +12,7 @@ plugins {
 
 version = mod_version
 group = mod_group_id
-base.archivesName = mod_id
+base.archivesName = "${mod_id}-forge-${minecraft_version}"
 
 // Minecraft 1.16.5 runs on Java 8.
 java.toolchain.languageVersion = JavaLanguageVersion.of(8)
@@ -75,6 +75,12 @@ dependencies {
     // A 3rd party mod, which needs to be deobfuscated from SRG names to the mappings we're using
     // implementation renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
     // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+}
+
+// Forge EventBus 4.0.0 asks for typetools 0.8.+; the regional mirror no longer
+// advertises that family, so pin the version already verified in this cache.
+configurations.all {
+    resolutionStrategy.force 'net.jodah:typetools:0.8.3'
 }
 
 sourceSets.main.java.srcDirs += file('../../core/src/main/java')

@@ -95,21 +95,21 @@ public final class EasyHomoNeoForge {
 
     private void handleToggleKeys() {
         boolean master = isKeyDown(KEY_F8);
-        if (master && !previousMasterKey) {
+        if (master && !previousMasterKey && Minecraft.getInstance().player != null) {
             ToneSettings settings = session.toggleEnabled();
             showStatus("总开关：" + onOff(settings.isEnabled()));
         }
         previousMasterKey = master;
 
         boolean auto = isKeyDown(KEY_F9);
-        if (auto && !previousAutoKey) {
+        if (auto && !previousAutoKey && Minecraft.getInstance().player != null) {
             ToneSettings settings = session.toggleAutoAppend();
             showStatus("自动补尾：" + onOff(settings.isAutoAppend()));
         }
         previousAutoKey = auto;
 
         boolean cycle = isKeyDown(KEY_F10);
-        if (cycle && !previousCycleKey) {
+        if (cycle && !previousCycleKey && Minecraft.getInstance().player != null) {
             ToneSettings settings = session.cycleActivePreset();
             TonePreset active = settings.findActivePreset().orElse(null);
             showStatus("当前语气：" + (active == null ? "无" : active.getText()));
@@ -125,7 +125,7 @@ public final class EasyHomoNeoForge {
         Screen screen = currentScreen(client);
         if (!(screen instanceof ChatScreen) || !control || alt || !settings.isEnabled()) {
             for (int i = 0; i < previousInsertKeys.length; i++) {
-                previousInsertKeys[i] = false;
+                previousInsertKeys[i] = isKeyDown(INSERT_KEYS[i]);
             }
             return;
         }
@@ -133,6 +133,9 @@ public final class EasyHomoNeoForge {
         ChatScreen chatScreen = (ChatScreen) screen;
         EditBox input = getChatInput(chatScreen);
         if (input == null) {
+            for (int i = 0; i < previousInsertKeys.length; i++) {
+                previousInsertKeys[i] = isKeyDown(INSERT_KEYS[i]);
+            }
             return;
         }
         List<TonePreset> presets = settings.getPresets();
