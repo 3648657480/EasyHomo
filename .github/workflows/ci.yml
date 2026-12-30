@@ -60,19 +60,9 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
       - uses: gradle/actions/setup-gradle@v6
-      - name: Prefetch Forge 1.19.2 MCP decompiler from mirror
-        if: matrix.version == '1.19.2'
-        shell: bash
-        run: |
-          tool_version=1.5.605.9
-          cache_root="${GRADLE_USER_HOME:-$HOME/.gradle}/caches/minecraftforge/forgegradle/mavenizer/caches/maven/mcp-tools"
-          dir="$cache_root/net/minecraftforge/forgeflower/$tool_version"
-          mkdir -p "$dir"
-          base="https://maven.creeperhost.net/net/minecraftforge/forgeflower/$tool_version/forgeflower-$tool_version"
-          curl --fail --location --retry 5 --retry-delay 5 --silent --show-error "$base.jar" -o "$dir/forgeflower-$tool_version.jar"
-          expected=$(curl --fail --location --retry 5 --retry-delay 5 --silent --show-error "$base.jar.sha1" | tr -d '[:space:]')
-          actual=$(sha1sum "$dir/forgeflower-$tool_version.jar" | cut -d' ' -f1)
-          test "$actual" = "$expected"
+      - name: Prefetch Forge MCP tools from mirror
+        if: matrix.version != '1.12.2'
+        run: python3 scripts/prewarm_forge_mcp_tools.py --version "${{ matrix.version }}"
       - name: Build Forge jar
         working-directory: platforms/forge-${{ matrix.version }}
         shell: bash
