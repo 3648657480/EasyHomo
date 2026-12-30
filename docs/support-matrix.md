@@ -147,8 +147,14 @@
 - 第四批（2026-12-30）：Forge 1.16.5/1.18.2 使用 `InputEvent.KeyInputEvent`，
   1.19.2/1.19.4/1.20.1 与全部 8 个 NeoForge 节点使用 `InputEvent.Key`；只处理
   `action == 1` 的按下事件，F8/F9/F10 和 Ctrl+数字插入在事件到达时立即执行，不再
-  等下一 tick，也不受自动重复影响。13 个相关产物已重建。Fabric 41 个与 Forge
-  1.12.2 仍用 tick 轮询，BUG-07 只部分修复。
+  等下一 tick，也不受自动重复影响。13 个相关产物已重建。
+- 第五批（2026-12-30）：Fabric 1.16.5–26.4.1 的 37 个节点也改为事件驱动：F8/F9/F10
+  通过 `KeyMapping.consumeClick()` 累计点击，Ctrl+数字插入通过
+  `ScreenKeyboardEvents.beforeKeyPress` 在当前屏幕处理按键前立即执行。26.1 起的
+  Fabric API 聚合包不带 key-binding 模块，因此显式加入
+  `fabric-key-binding-api-v1:1.1.8+9c919dacc9`。全部 41 个 Fabric 产物已重建。
+  仍用 tick 轮询的只剩 Fabric 1.16.1–1.16.4（无 Screen API）与 Forge 1.12.2，
+  BUG-07 只对 50/55 个产物关闭。
 - Forge 的其余五个节点以及其余七个 NeoForge 节点：构建通过，尚未做对应客户端启动。
 - 进入世界后的验证目前只有 Forge 1.20.1 的脚本化自动补尾发送。还没有用真实键盘
   事件逐项验证 Ctrl 插入、F8/F9/F10、重载配置；桌面输入授权请求曾超时，本轮没有

@@ -2,7 +2,9 @@ package org.easyhomo.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -24,6 +26,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 //? if >=1.19.3 {
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
+//?}
+
+//? if >=1.16.5 {
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 //?}
 
 public final class EasyHomoFabric implements ClientModInitializer {
@@ -55,6 +62,9 @@ public final class EasyHomoFabric implements ClientModInitializer {
     *///?}
 
     private static ToneSession session;
+    private KeyMapping toggleMasterBinding;
+    private KeyMapping toggleAutoBinding;
+    private KeyMapping cyclePresetBinding;
     private final boolean[] previousInsertKeys = new boolean[INSERT_KEYS.length];
     private boolean previousMasterKey;
     private boolean previousAutoKey;
@@ -72,6 +82,20 @@ public final class EasyHomoFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         session = new ToneSession(FabricLoader.getInstance().getConfigDir().resolve("easyhomo.properties"));
+        toggleMasterBinding = KeyBindingHelper.registerKeyBinding(newKeyMapping("key.easyhomo.toggle", KEY_F8));
+        toggleAutoBinding = KeyBindingHelper.registerKeyBinding(newKeyMapping("key.easyhomo.auto", KEY_F9));
+        cyclePresetBinding = KeyBindingHelper.registerKeyBinding(newKeyMapping("key.easyhomo.cycle", KEY_F10));
+        //? if >=1.16.5 {
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            //? if >=1.21.9 {
+            ScreenKeyboardEvents.beforeKeyPress(screen).register((ignored, event) -> handleScreenKey(client));
+            //?} else {
+            /*ScreenKeyboardEvents.beforeKeyPress(screen).register(
+                (ignored, keyCode, scanCode, modifiers) -> handleScreenKey(client)
+            );
+            *///?}
+        });
+        //?}
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
         //? if >=1.19.3 {
         ClientSendMessageEvents.MODIFY_CHAT.register(EasyHomoFabric::composeOutgoing);
@@ -79,8 +103,102 @@ public final class EasyHomoFabric implements ClientModInitializer {
     }
 
     private void onClientTick(Minecraft client) {
-        handleToggleKeys(client);
+        //? if >=1.16.5 {
+        Screen screen = currentScreen(client);
+        boolean noScreen = screen == null && client.player != null;
+        while (toggleMasterBinding.consumeClick()) {
+            if (!noScreen) {
+                continue;
+            }
+            ToneSettings settings = session.toggleEnabled();
+            showStatus(client, "总开关：" + onOff(settings.isEnabled()));
+        }
+        while (toggleAutoBinding.consumeClick()) {
+            if (!noScreen) {
+                continue;
+            }
+            ToneSettings settings = session.toggleAutoAppend();
+            showStatus(client, "自动补尾：" + onOff(settings.isAutoAppend()));
+        }
+        while (cyclePresetBinding.consumeClick()) {
+            if (!noScreen) {
+                continue;
+            }
+            ToneSettings settings = session.cycleActivePreset();
+            TonePreset active = settings.findActivePreset().orElse(null);
+            showStatus(client, "当前语气：" + (active == null ? "无" : active.getText()));
+        }
+        previousMasterKey = isKeyDown(KEY_F8);
+        previousAutoKey = isKeyDown(KEY_F9);
+        previousCycleKey = isKeyDown(KEY_F10);
+        for (int i = 0; i < previousInsertKeys.length; i++) {
+            previousInsertKeys[i] = isKeyDown(INSERT_KEYS[i]);
+        }
+        //?} else {
+        /*handleToggleKeys(client);
         handleInsertKeys(client);
+        *///?}
+    }
+
+    private void handleScreenKey(Minecraft client) {
+        // Screen-key events are also delivered while the screen is changing. Only
+        // the active chat screen may mutate its input field.
+        handleToggleKeys(client);
+        if (currentScreen(client) instanceof ChatScreen) {
+            handleInsertKeyFromState();
+        }
+    }
+
+    private static KeyMapping newKeyMapping(String id, int defaultKey) {
+        //? if >=1.21.9 {
+        return new KeyMapping(id, defaultKey, KeyMapping.Category.MISC);
+        //?} else {
+        /*return new KeyMapping(id, defaultKey, "category.easyhomo");
+        *///?}
+    }
+
+    private void handleInsertKeyFromState() {
+        int presetIndex = -1;
+        for (int i = 0; i < INSERT_KEYS.length; i++) {
+            if (isKeyDown(INSERT_KEYS[i])) {
+                presetIndex = i;
+                break;
+            }
+        }
+        if (presetIndex < 0 || previousInsertKeys[presetIndex]) {
+            return;
+        }
+        previousInsertKeys[presetIndex] = true;
+        if (!(isKeyDown(KEY_LCONTROL) || isKeyDown(KEY_RCONTROL))
+            || isKeyDown(KEY_LALT) || isKeyDown(KEY_RALT)) {
+            return;
+        }
+        ToneSettings settings = session.getSettings();
+        if (!settings.isEnabled() || presetIndex >= settings.getPresets().size()) {
+            return;
+        }
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) {
+            return;
+        }
+        Screen screen = currentScreen(client);
+        if (!(screen instanceof ChatScreen)) {
+            return;
+        }
+        EditBox input = getChatInput((ChatScreen) screen);
+        if (input == null) {
+            return;
+        }
+        TonePreset preset = settings.getPresets().get(presetIndex);
+        ToneComposer.InsertResult result = ToneComposer.insertAtCursor(
+            input.getValue(), input.getCursorPosition(), preset.getText(),
+            ToneComposer.DEFAULT_MAX_MESSAGE_LENGTH
+        );
+        if (result.isChanged()) {
+            input.setValue(result.getText());
+            input.setCursorPosition(result.getCursor());
+            input.setHighlightPos(result.getCursor());
+        }
     }
 
     private void handleToggleKeys(Minecraft client) {

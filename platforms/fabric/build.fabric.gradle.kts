@@ -40,6 +40,10 @@ dependencies {
     loomx.applyMojangMappings()
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+    if (sc.current.parsed >= "26.1") {
+        // These aggregates no longer carry this module; use its standalone build.
+        modImplementation("net.fabricmc.fabric-api:fabric-key-binding-api-v1:1.1.8+9c919dacc9")
+    }
 }
 
 repositories {

@@ -89,7 +89,11 @@ Gradle 5.6.4 必须运行在 Java 8 上。
   读取限制为 1 MiB，超出按损坏处理且不会被热键覆盖。32 个核心测试通过，55 个
   产物已重建。
 - 第四批：Forge 1.16.5–1.20.1（5 个产物）与 NeoForge 8 个产物的 F8/F9/F10 和
-  Ctrl+数字插入改用 `InputEvent` 按下事件，忽略自动重复；Fabric 41 个和 Forge
-  1.12.2 仍是 tick 轮询，BUG-07 仅部分修复。
+  Ctrl+数字插入改用 `InputEvent` 按下事件，忽略自动重复。
+- 第五批：Fabric 1.16.5–26.4.1 共 37 个产物中，F8/F9/F10 改用 `KeyMapping`
+  点击计数，Ctrl+数字插入改用聊天屏幕的键盘事件；1.21.9 起 `KeyMapping` 使用
+  `Category` 构造器，26.1 起的聚合包不再带 key-binding 模块，因此显式加入
+  `fabric-key-binding-api-v1:1.1.8+9c919dacc9`。仍在 tick 轮询的是 Fabric
+  1.16.1–1.16.4（无 Screen API）与 Forge 1.12.2。
 - 支持矩阵、CI 与发布流程是后续工作；不接受只在单个版本上编译通过就宣称全矩阵
   兼容。
