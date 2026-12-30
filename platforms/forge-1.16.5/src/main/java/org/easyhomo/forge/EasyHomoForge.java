@@ -8,8 +8,12 @@ import net.minecraft.util.text.StringTextComponent;
 import net.minecraftforge.client.event.ClientChatEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.ExtensionPoint;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.fml.network.FMLNetworkConstants;
+import org.apache.commons.lang3.tuple.Pair;
 import org.easyhomo.core.ToneComposer;
 import org.easyhomo.core.TonePreset;
 import org.easyhomo.core.ToneSession;
@@ -53,6 +57,13 @@ public final class EasyHomoForge {
     private Field chatInputField;
 
     public EasyHomoForge() {
+        ModLoadingContext.get().registerExtensionPoint(
+            ExtensionPoint.DISPLAYTEST,
+            () -> Pair.of(
+                () -> FMLNetworkConstants.IGNORESERVERONLY,
+                (remoteVersion, isServer) -> true
+            )
+        );
         session = new ToneSession(FMLPaths.CONFIGDIR.get().resolve("easyhomo.properties"));
         MinecraftForge.EVENT_BUS.addListener(this::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(this::onChat);
