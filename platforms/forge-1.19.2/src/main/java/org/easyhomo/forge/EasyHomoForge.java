@@ -116,22 +116,25 @@ public final class EasyHomoForge {
     }
 
     private EditBox getChatInput(ChatScreen chatScreen) {
-        if (chatInputField == null) {
-            for (Field field : ChatScreen.class.getDeclaredFields()) {
-                if (EditBox.class.isAssignableFrom(field.getType())) {
-                    chatInputField = field;
-                    chatInputField.setAccessible(true);
-                    break;
-                }
-            }
-            if (chatInputField == null) {
-                return null;
-            }
-        }
         try {
+            if (chatInputField == null) {
+                for (Field field : ChatScreen.class.getDeclaredFields()) {
+                    if (EditBox.class.isAssignableFrom(field.getType())) {
+                        if (chatInputField != null) {
+                            return null;
+                        }
+                        chatInputField = field;
+                    }
+                }
+                if (chatInputField == null) {
+                    return null;
+                }
+                chatInputField.setAccessible(true);
+            }
             return (EditBox) chatInputField.get(chatScreen);
-        } catch (ReflectiveOperationException failure) {
-            throw new IllegalStateException("EasyHomo could not read the chat input field", failure);
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            chatInputField = null;
+            return null;
         }
     }
 

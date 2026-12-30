@@ -13,6 +13,8 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ToneRobustnessTest {
@@ -57,5 +59,19 @@ class ToneRobustnessTest {
 
         assertThrows(IllegalArgumentException.class,
             () -> new ToneSettings(true, false, "p0", presets));
+    }
+
+    @Test
+    void oversizedConfigIsRejectedWithoutBeingRewritten() throws IOException {
+        Path file = tempDir.resolve("oversized.properties");
+        byte[] original = new byte[1024 * 1024 + 1];
+        Arrays.fill(original, (byte) 'a');
+        Files.write(file, original);
+
+        ToneSession session = new ToneSession(file);
+        session.toggleEnabled();
+
+        assertFalse(ToneConfigStore.loadResult(file).isWritable());
+        assertArrayEquals(original, Files.readAllBytes(file));
     }
 }

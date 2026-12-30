@@ -14,6 +14,8 @@ import java.util.Objects;
  * File IO for the shared config format. Adapters only choose the config path.
  */
 public final class ToneConfigStore {
+    private static final long MAX_CONFIG_BYTES = 1024L * 1024L;
+
     public enum LoadStatus {
         VALID,
         MISSING,
@@ -61,6 +63,9 @@ public final class ToneConfigStore {
             return new LoadResult(defaults, LoadStatus.MISSING);
         }
         try {
+            if (Files.size(file) > MAX_CONFIG_BYTES) {
+                return new LoadResult(ToneSettings.defaults(), LoadStatus.INVALID);
+            }
             byte[] bytes = Files.readAllBytes(file);
             String text = StandardCharsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT)

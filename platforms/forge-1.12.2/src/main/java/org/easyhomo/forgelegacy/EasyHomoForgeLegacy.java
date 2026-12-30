@@ -121,22 +121,25 @@ public final class EasyHomoForgeLegacy {
     }
 
     private GuiTextField getChatInput(GuiChat chatScreen) {
-        if (chatInputField == null) {
-            for (Field field : GuiChat.class.getDeclaredFields()) {
-                if (field.getType() == GuiTextField.class) {
-                    chatInputField = field;
-                    chatInputField.setAccessible(true);
-                    break;
-                }
-            }
-            if (chatInputField == null) {
-                return null;
-            }
-        }
         try {
+            if (chatInputField == null) {
+                for (Field field : GuiChat.class.getDeclaredFields()) {
+                    if (field.getType() == GuiTextField.class) {
+                        if (chatInputField != null) {
+                            return null;
+                        }
+                        chatInputField = field;
+                    }
+                }
+                if (chatInputField == null) {
+                    return null;
+                }
+                chatInputField.setAccessible(true);
+            }
             return (GuiTextField) chatInputField.get(chatScreen);
-        } catch (IllegalAccessException failure) {
-            throw new IllegalStateException("EasyHomo could not read the GuiChat text field", failure);
+        } catch (IllegalAccessException | RuntimeException failure) {
+            chatInputField = null;
+            return null;
         }
     }
 
